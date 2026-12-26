@@ -1,0 +1,9 @@
+# Separate interactive parts exported individually for smooth Three.js animation
+# Rotary voltage selector knob centered at origin, axis along +Z (rotated in Three.js)
+
+knob_body = cyl(0.019, 0.020, segs=32, z0=0)
+ | bevel(top_rim, 0.0022, segs=2)
+ | mat("plastic", color="#232428", roughness=0.42)
+
+knob_pointer = box(0.004, 0.014, 0.004, at=(0, 0.007, 0), z0=0.0185)
+ | mat("plastic", color="#f0ece3", roughness=0.35)
