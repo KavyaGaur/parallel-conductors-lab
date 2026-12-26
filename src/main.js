@@ -9,6 +9,7 @@ import { FoilPhysicsState } from "./physics.js";
 import { LabRig } from "./labRig.js";
 import { LabAudioEngine } from "./audio.js";
 import { LabUI } from "./ui.js";
+import { ExplainMode } from "./explainMode.js";
 
 const CAMERA_PRESETS = {
   overview: {
@@ -227,6 +228,37 @@ ui = new LabUI(physics, audio, {
   setDarkMode: applyTheme,
 });
 
+const explain = new ExplainMode({
+  unlockAudio: () => audio.unlock(),
+  setCameraGoal: (posArr, targetArr) => {
+    cameraGoal = {
+      pos: new THREE.Vector3(posArr[0], posArr[1], posArr[2]),
+      target: new THREE.Vector3(targetArr[0], targetArr[1], targetArr[2]),
+    };
+  },
+  applyRigState: (state) => {
+    if (typeof state.i1 === "number") {
+      physics.i1 = state.i1;
+      ui.sliderI1.value = String(state.i1);
+    }
+    if (typeof state.i2 === "number") {
+      physics.i2 = state.i2;
+      ui.sliderI2.value = String(state.i2);
+    }
+    if (typeof state.separation === "number") {
+      physics.separation = state.separation;
+      ui.sliderR.value = String((state.separation * 100).toFixed(1));
+    }
+    if (typeof state.showVectors === "boolean") {
+      physics.showVectors = state.showVectors;
+      ui.chkVectors.checked = state.showVectors;
+    }
+    if (state.mode) setMode(state.mode);
+    if (typeof state.energized === "boolean") setEnergized(state.energized);
+    ui.sync();
+  },
+});
+
 // Raycasting for clicking/holding the physical 3D push button and DPDT toggle switch on the wooden stand
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
@@ -326,7 +358,7 @@ function animate() {
   rig.update(physics, dt);
 
   if (cameraGoal) {
-    const lerpAmt = Math.min(1, dt * 6.5);
+    const lerpAmt = Math.min(1, dt * (explain.active ? 2.8 : 6.5));
     camera.position.lerp(cameraGoal.pos, lerpAmt);
     controls.target.lerp(cameraGoal.target, lerpAmt);
     if (
