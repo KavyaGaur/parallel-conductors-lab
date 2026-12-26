@@ -1,5 +1,37 @@
 import { EXPLAIN_SLIDES } from "./explainData.js";
 
+const STORAGE_KEY = "gemini_tts_api_key";
+const STORAGE_VOICE = "gemini_tts_voice";
+
+// Wraps 16-bit mono PCM bytes from Gemini TTS into a playable WAV Blob URL
+function pcmBase64ToWavUrl(base64Pcm, sampleRate = 24000) {
+  const binary = atob(base64Pcm);
+  const pcmLen = binary.length;
+  const buffer = new ArrayBuffer(44 + pcmLen);
+  const view = new DataView(buffer);
+
+  const writeStr = (off, str) => {
+    for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+  };
+
+  writeStr(0, "RIFF");
+  view.setUint32(4, 36 + pcmLen, true);
+  writeStr(8, "WAVE");
+  writeStr(12, "fmt ");
+  view.setUint32(16, 16, true);           // PCM chunk size
+  view.setUint16(20, 1, true);            // PCM format
+  view.setUint16(22, 1, true);            // mono
+  view.setUint32(24, sampleRate, true);   // sample rate
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);            // block align
+  view.setUint16(34, 16, true);           // bits per sample
+  writeStr(36, "data");
+  view.setUint32(40, pcmLen, true);
+
+  for (let i = 0; i < pcmLen; i++) view.setUint8(44 + i, binary.charCodeAt(i));
+  return URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
+}
+
 export class ExplainMode {
   constructor(callbacks) {
     this.callbacks = callbacks; // { applyRigState, setCameraGoal, unlockAudio }
@@ -9,7 +41,16 @@ export class ExplainMode {
     this.index = 0;
     this.timerId = null;
     this.ttsAudio = null;
-    this.usingCustomTTS = false;
+    this.ttsCache = new Map(); // key: `${voice}:${slide.id}` -> blob URL
+
+    this.apiKey = "";
+    this.voiceName = "Kore";
+    try {
+      this.apiKey = localStorage.getItem(STORAGE_KEY) || "";
+      this.voiceName = localStorage.getItem(STORAGE_VOICE) || "Kore";
+    } catch {
+      // ignore storage restriction
+    }
 
     this.overlay = document.getElementById("explain-overlay");
     this.sectionEl = document.getElementById("explain-section");
@@ -24,6 +65,15 @@ export class ExplainMode {
     this.btnNext = document.getElementById("explain-next");
     this.btnPlay = document.getElementById("explain-play");
     this.btnVoice = document.getElementById("explain-voice");
+
+    this.btnTts = document.getElementById("explain-tts-btn");
+    this.ttsPopover = document.getElementById("explain-tts-popover");
+    this.ttsKeyInput = document.getElementById("tts-api-key");
+    this.ttsVoiceSelect = document.getElementById("tts-voice-select");
+    this.ttsSaveBtn = document.getElementById("tts-save-btn");
+
+    if (this.ttsKeyInput && this.apiKey) this.ttsKeyInput.value = this.apiKey;
+    if (this.ttsVoiceSelect) this.ttsVoiceSelect.value = this.voiceName;
 
     this._bindEvents();
   }
@@ -44,8 +94,36 @@ export class ExplainMode {
       });
     }
 
+    if (this.btnTts && this.ttsPopover) {
+      this.btnTts.addEventListener("click", () => {
+        const hidden = this.ttsPopover.classList.toggle("hidden");
+        this.btnTts.setAttribute("aria-expanded", String(!hidden));
+      });
+    }
+
+    if (this.ttsSaveBtn) {
+      this.ttsSaveBtn.addEventListener("click", () => {
+        this.apiKey = (this.ttsKeyInput?.value || "").trim();
+        this.voiceName = this.ttsVoiceSelect?.value || "Kore";
+        try {
+          if (this.apiKey) localStorage.setItem(STORAGE_KEY, this.apiKey);
+          else localStorage.removeItem(STORAGE_KEY);
+          localStorage.setItem(STORAGE_VOICE, this.voiceName);
+        } catch {
+          // ignore
+        }
+        this.ttsPopover?.classList.add("hidden");
+        this.btnTts?.setAttribute("aria-expanded", "false");
+        if (this.active && this.playing && this.voiceEnabled) {
+          this._stopSpeech();
+          this._speakSlide(EXPLAIN_SLIDES[this.index]);
+        }
+      });
+    }
+
     window.addEventListener("keydown", (e) => {
       if (!this.active) return;
+      if (document.activeElement?.tagName === "INPUT" || document.activeElement?.tagName === "SELECT") return;
       if (e.key === "Escape") this.close();
       else if (e.key === "ArrowRight") this.goTo(this.index + 1);
       else if (e.key === "ArrowLeft") this.goTo(this.index - 1);
@@ -69,7 +147,6 @@ export class ExplainMode {
     this._stopSpeech();
     this.overlay.classList.add("hidden");
     document.body.classList.remove("explain-active");
-    // Leave rig safe (de-energized) on exit
     this.callbacks.applyRigState({ energized: false });
   }
 
@@ -152,6 +229,53 @@ export class ExplainMode {
     this._speakSlide(slide);
   }
 
+  async _fetchGeminiTtsUrl(slide) {
+    const cacheKey = `${this.voiceName}:${slide.id}`;
+    if (this.ttsCache.has(cacheKey)) return this.ttsCache.get(cacheKey);
+
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(this.apiKey)}`;
+    const body = {
+      contents: [{ parts: [{ text: slide.caption }] }],
+      generationConfig: {
+        responseModalities: ["AUDIO"],
+        speechConfig: {
+          voiceConfig: {
+            prebuiltVoiceConfig: {
+              voiceName: this.voiceName,
+            },
+          },
+        },
+      },
+    };
+
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) throw new Error(`Gemini TTS HTTP ${res.status}`);
+
+    const data = await res.json();
+    const inline = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+    if (!inline?.data) throw new Error("No audio data returned by Gemini TTS");
+
+    const mime = inline.mimeType || "";
+    let url;
+    if (mime.includes("wav") || mime.includes("mp3") || mime.includes("mpeg")) {
+      const bin = atob(inline.data);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      url = URL.createObjectURL(new Blob([bytes], { type: mime }));
+    } else {
+      const rateMatch = mime.match(/rate=(\d+)/);
+      const rate = rateMatch ? Number(rateMatch[1]) : 24000;
+      url = pcmBase64ToWavUrl(inline.data, rate);
+    }
+
+    this.ttsCache.set(cacheKey, url);
+    return url;
+  }
+
   async _speakSlide(slide) {
     const advance = () => {
       if (!this.active || !this.playing) return;
@@ -179,7 +303,23 @@ export class ExplainMode {
         return;
       }
     } catch {
-      // Fallback smoothly to browser Web Speech API
+      // continue to live Gemini TTS or Web Speech fallback
+    }
+
+    // 2. Live Gemini TTS if the user configured an API key
+    if (this.apiKey && this.active && this.playing) {
+      try {
+        const url = await this._fetchGeminiTtsUrl(slide);
+        if (!this.active || !this.playing) return;
+        const audio = new Audio(url);
+        this.ttsAudio = audio;
+        audio.onended = advance;
+        audio.onerror = () => this._fallbackWebSpeech(slide.caption, advance);
+        await audio.play();
+        return;
+      } catch (err) {
+        console.warn("Gemini TTS fallback to Web Speech:", err);
+      }
     }
 
     if (!this.active || !this.playing) return;
