@@ -1039,7 +1039,7 @@ export class LabRig {
         (targetEmissive - this.ledMesh.material.emissiveIntensity) * Math.min(1, dt * 18);
     }
     if (this.ledLight) {
-      const targetLight = physics.energized ? 0.22 : 0.0;
+      const targetLight = physics.energized ? 0.035 : 0.0;
       this.ledLight.intensity += (targetLight - this.ledLight.intensity) * Math.min(1, dt * 18);
     }
     // Soft red bloom glow on red push-button + surface bounce light onto wood/housing
@@ -1054,7 +1054,7 @@ export class LabRig {
       this.pushBtnHaloMat.opacity += (targetHalo - this.pushBtnHaloMat.opacity) * Math.min(1, dt * 14);
     }
     if (this.pushBtnLight) {
-      const targetBtnLight = physics.energized ? 0.28 : (this.hoveredControl === "push_button" ? 0.16 : 0.0);
+      const targetBtnLight = physics.energized ? 0.014 : (this.hoveredControl === "push_button" ? 0.007 : 0.0);
       this.pushBtnLight.intensity += (targetBtnLight - this.pushBtnLight.intensity) * Math.min(1, dt * 14);
     }
     // Soft white glow on DPDT toggle switch + surface bounce light onto steel plate
@@ -1069,7 +1069,7 @@ export class LabRig {
       this.toggleHaloMat.opacity += (targetHalo - this.toggleHaloMat.opacity) * Math.min(1, dt * 14);
     }
     if (this.toggleLight) {
-      const targetToggleLight = this.hoveredControl === "dpdt_toggle" ? 0.22 : 0.0;
+      const targetToggleLight = this.hoveredControl === "dpdt_toggle" ? 0.008 : 0.0;
       this.toggleLight.intensity += (targetToggleLight - this.toggleLight.intensity) * Math.min(1, dt * 14);
     }
     // Soft white glow on Battery Eliminator voltage dial + surface bounce light onto faceplate
@@ -1084,7 +1084,7 @@ export class LabRig {
       this.knobHaloMat.opacity += (targetHalo - this.knobHaloMat.opacity) * Math.min(1, dt * 14);
     }
     if (this.knobLight) {
-      const targetKnobLight = this.hoveredControl === "voltage_dial" ? 0.20 : 0.0;
+      const targetKnobLight = this.hoveredControl === "voltage_dial" ? 0.007 : 0.0;
       this.knobLight.intensity += (targetKnobLight - this.knobLight.intensity) * Math.min(1, dt * 14);
     }
     // Subtle hover/tutorial rim highlight when hovering or dragging foil strips along X
