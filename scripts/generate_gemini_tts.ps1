@@ -8,9 +8,6 @@ New-Item -ItemType Directory -Force $OutDir | Out-Null
 
 $Slides = @(
   @{ id = "01_title"; text = "Welcome to our CBSE Class 12 Physics investigatory working model: Force Between Two Parallel Current-Carrying Conductors." },
-  @{ id = "02_certificate"; text = "This certificate verifies that the working model and practical report have been completed as original student work for the CBSE Class 12 Physics examination." },
-  @{ id = "03_acknowledgement"; text = "We thank our Physics teacher, lab assistant, school administration, and parents for their guidance and support in assembling this apparatus." },
-  @{ id = "04_index"; text = "Our walkthrough covers the aim, apparatus required, Chapter 4 theory derivation, dual circuit diagrams, procedure, observations, and precautions." },
   @{ id = "05_aim"; text = "The aim of this project is to construct a working model demonstrating the magnetic force of attraction and repulsion between two parallel current-carrying conductors." },
   @{ id = "06_apparatus_stand"; text = "First, an insulated wooden stand holds two thin aluminium foil strips, 25 to 30 centimetres long and 1 to 1.5 centimetres wide, suspended vertically with slight slack." },
   @{ id = "07_apparatus_psu"; text = "Next, the school DC Battery Eliminator supplies 2 to 12 volts through braided insulated copper wires, controlled by a momentary push-button and a DPDT direction switch." },
