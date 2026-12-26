@@ -10,6 +10,7 @@ import { LabRig } from "./labRig.js";
 import { LabAudioEngine } from "./audio.js";
 import { LabUI } from "./ui.js";
 import { ExplainMode } from "./explainMode.js";
+import { ShowcaseTutorial } from "./tutorial.js";
 
 const CAMERA_PRESETS = {
   overview: {
@@ -262,15 +263,28 @@ const explain = new ExplainMode({
   },
 });
 
+const tutorial = new ShowcaseTutorial({
+  setCameraGoal: (posArr, targetArr) => {
+    cameraGoal = {
+      pos: new THREE.Vector3(posArr[0], posArr[1], posArr[2]),
+      target: new THREE.Vector3(targetArr[0], targetArr[1], targetArr[2]),
+    };
+  },
+  setHoveredControl: (name) => rig.setHoveredControl(name),
+});
+
 // Raycasting for clicking/holding the physical 3D push button, DPDT toggle switch,
-// and dragging the Battery Eliminator voltage dial.
+// dragging the Battery Eliminator voltage dial, and sliding the foil strips along X.
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 let holding3DButton = false;
 let draggingDial = false;
+let draggingFoil = null; // "foil_left" | "foil_right"
 let dialStartX = 0;
 let dialStartY = 0;
 let dialStartCurrent = 6.0;
+const dragPlaneZ = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+const planeIntersect = new THREE.Vector3();
 
 function getInteractiveHit(event) {
   const rect = renderer.domElement.getBoundingClientRect();
@@ -282,12 +296,31 @@ function getInteractiveHit(event) {
   if (rig.pushButtonMesh) targets.push(rig.pushButtonMesh);
   if (rig.toggleLeverPivot) targets.push(rig.toggleLeverPivot);
   if (rig.voltageKnobPivot) targets.push(rig.voltageKnobPivot);
+  if (rig.foilLeft) targets.push(rig.foilLeft);
+  if (rig.foilRight) targets.push(rig.foilRight);
+  if (rig.bindingPosts.botL) targets.push(rig.bindingPosts.botL, rig.bindingPosts.botR, rig.bindingPosts.topL, rig.bindingPosts.topR);
   const hits = raycaster.intersectObjects(targets, true);
   if (hits.length === 0) return null;
   return hits[0].object.userData.interactive || null;
 }
 
 renderer.domElement.addEventListener("pointermove", (e) => {
+  if (draggingFoil) {
+    const rect = renderer.domElement.getBoundingClientRect();
+    pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+    if (raycaster.ray.intersectPlane(dragPlaneZ, planeIntersect)) {
+      const standLocalX = planeIntersect.x - rig.standGroup.position.x;
+      const sepM = THREE.MathUtils.clamp(Math.abs(standLocalX) * 2, 0.015, 0.100);
+      physics.separation = Math.round(sepM * 1000) / 1000;
+      ui.sliderR.value = String((physics.separation * 100).toFixed(1));
+      ui.sync();
+    }
+    rig.setHoveredControl(draggingFoil);
+    container.classList.add("drag-x-hover");
+    return;
+  }
   if (draggingDial) {
     const delta = (e.clientX - dialStartX) - (e.clientY - dialStartY);
     const nextI = THREE.MathUtils.clamp(Math.round((dialStartCurrent + delta * 0.06) * 2) / 2, 1.0, 12.0);
@@ -300,14 +333,21 @@ renderer.domElement.addEventListener("pointermove", (e) => {
     container.classList.add("interactive-hover");
     return;
   }
+  if (tutorial.active) return;
   const hit = getInteractiveHit(e);
   rig.setHoveredControl(hit);
-  container.classList.toggle("interactive-hover", Boolean(hit));
+  const isFoil = hit === "foil_left" || hit === "foil_right";
+  container.classList.toggle("drag-x-hover", isFoil);
+  container.classList.toggle("interactive-hover", Boolean(hit) && !isFoil);
 });
 
 renderer.domElement.addEventListener("pointerdown", (e) => {
   const hit = getInteractiveHit(e);
-  if (hit === "push_button") {
+  if (hit === "foil_left" || hit === "foil_right") {
+    draggingFoil = hit;
+    controls.enabled = false;
+    cameraGoal = null;
+  } else if (hit === "push_button") {
     holding3DButton = true;
     controls.enabled = false;
     setEnergized(true);
@@ -330,6 +370,11 @@ renderer.domElement.addEventListener("pointerdown", (e) => {
 });
 
 window.addEventListener("pointerup", () => {
+  if (draggingFoil) {
+    draggingFoil = null;
+    controls.enabled = true;
+    container.classList.remove("drag-x-hover");
+  }
   if (holding3DButton) {
     holding3DButton = false;
     controls.enabled = true;
@@ -412,6 +457,7 @@ rig
     applyTheme(darkMode);
     loadingOverlay.classList.add("hidden");
     renderer.setAnimationLoop(animate);
+    tutorial.maybeStartFirstVisit();
   })
   .catch((err) => {
     loadingOverlay.textContent = "Failed to load 3D apparatus models. Serve this folder via HTTP.";
