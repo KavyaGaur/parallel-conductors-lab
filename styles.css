@@ -34,7 +34,7 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #d8dce0;
+  background: #10141a;
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 12.5px;
@@ -338,6 +338,82 @@ input[type="range"] {
   color: var(--ink);
   font-weight: 600;
   border-bottom-color: var(--ink);
+}
+
+/* Minimal frosted sliding Sun / Moon Dark Mode switch (bottom-right) */
+.theme-switch {
+  position: fixed;
+  right: 22px;
+  bottom: 16px;
+  z-index: 35;
+  width: 62px;
+  height: 30px;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.34), rgba(180, 195, 205, 0.24));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.28), 0 4px 14px rgba(0, 0, 0, 0.14);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: background 0.28s ease, border-color 0.28s ease;
+}
+
+:root[data-theme="dark"] .theme-switch {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: linear-gradient(135deg, rgba(48, 54, 62, 0.56), rgba(92, 108, 118, 0.42));
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.16), 0 6px 18px rgba(0, 0, 0, 0.36);
+}
+
+.theme-switch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.theme-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(30, 38, 46, 0.85);
+  background: radial-gradient(circle at 65% 75%, rgba(255, 255, 255, 0.82), rgba(205, 214, 222, 0.55));
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.45), 0 2px 6px rgba(0, 0, 0, 0.18);
+  transform: translateX(0);
+  transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1), background 0.28s ease, color 0.28s ease;
+}
+
+.theme-switch.is-dark .theme-thumb {
+  transform: translateX(32px);
+  color: rgba(232, 238, 244, 0.92);
+  background: radial-gradient(circle at 68% 78%, rgba(165, 185, 198, 0.42), rgba(62, 70, 78, 0.62));
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.theme-icon {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.theme-switch .icon-moon {
+  display: none;
+}
+
+.theme-switch.is-dark .icon-sun {
+  display: none;
+}
+
+.theme-switch.is-dark .icon-moon {
+  display: block;
+}
+
+body.explain-active .theme-switch {
+  display: none;
 }
 
 /* Explanation Mode (side-by-side 2D card + live captions + minimal transport) */
@@ -715,8 +791,8 @@ body.explain-active .camera-bar {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #d8dce0;
-  color: var(--ink);
+  background: #10141a;
+  color: #e8ecf0;
   font-size: 13px;
   font-weight: 500;
 }
