@@ -697,39 +697,6 @@ body.explain-active .camera-bar {
   border-color: var(--accent);
 }
 
-.tts-popover {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 8px 10px;
-  background: var(--surface);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--border);
-  border-radius: 3px;
-}
-
-.tts-popover.hidden {
-  display: none;
-}
-
-.tts-input,
-.tts-select {
-  padding: 5px 8px;
-  font-family: var(--font-sans);
-  font-size: 11.5px;
-  color: var(--ink);
-  background: var(--surface-solid);
-  border: 1px solid var(--border);
-  border-radius: 3px;
-}
-
-.tts-input {
-  width: 190px;
-}
-
 @media (max-width: 780px) {
   .explain-card {
     top: auto;
