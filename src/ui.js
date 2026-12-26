@@ -35,7 +35,6 @@ export class LabUI {
     this.btnCollapse.addEventListener("click", () => {
       const collapsed = this.panel.classList.toggle("collapsed");
       this.btnCollapse.setAttribute("aria-expanded", String(!collapsed));
-      this.btnCollapse.textContent = collapsed ? "Controls" : "Close";
     });
 
     this.sliderI1.addEventListener("input", () => {
