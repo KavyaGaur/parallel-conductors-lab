@@ -216,7 +216,19 @@ function setMode(nextMode) {
   if (ui) ui.sync();
 }
 
+let freeCamActive = false;
+const pressedKeys = new Set();
+const flyForward = new THREE.Vector3();
+const flyRight = new THREE.Vector3();
+const flyMove = new THREE.Vector3();
+
 function setCameraPreset(name) {
+  if (name === "free") {
+    freeCamActive = true;
+    cameraGoal = null;
+    return;
+  }
+  freeCamActive = false;
   const preset = CAMERA_PRESETS[name];
   if (!preset) return;
   cameraGoal = {
@@ -386,11 +398,24 @@ window.addEventListener("pointerup", () => {
   }
 });
 
-// Spacebar hold-to-energize
+// Spacebar hold-to-energize + WASD / Q / E free-camera flying
 window.addEventListener("keydown", (e) => {
-  if (e.code === "Space" && !e.repeat && document.activeElement?.tagName !== "INPUT") {
+  if (document.activeElement?.tagName === "INPUT" || document.activeElement?.tagName === "SELECT") return;
+  if (e.code === "Space" && !e.repeat) {
     e.preventDefault();
     setEnergized(true);
+    return;
+  }
+  const key = e.code;
+  if (["KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE"].includes(key)) {
+    pressedKeys.add(key);
+    if (!freeCamActive) {
+      freeCamActive = true;
+      cameraGoal = null;
+      document.querySelectorAll(".cam-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.preset === "free");
+      });
+    }
   }
 });
 
@@ -398,6 +423,7 @@ window.addEventListener("keyup", (e) => {
   if (e.code === "Space") {
     setEnergized(false);
   }
+  pressedKeys.delete(e.code);
 });
 
 window.addEventListener("resize", () => {
@@ -444,6 +470,24 @@ function animate() {
       controls.target.distanceTo(cameraGoal.target) < 0.002
     ) {
       cameraGoal = null;
+    }
+  }
+
+  if (freeCamActive && pressedKeys.size > 0 && !explain.active) {
+    const speed = 0.55 * dt;
+    camera.getWorldDirection(flyForward).normalize();
+    flyRight.crossVectors(flyForward, camera.up).normalize();
+    flyMove.set(0, 0, 0);
+    if (pressedKeys.has("KeyW")) flyMove.add(flyForward);
+    if (pressedKeys.has("KeyS")) flyMove.sub(flyForward);
+    if (pressedKeys.has("KeyD")) flyMove.add(flyRight);
+    if (pressedKeys.has("KeyA")) flyMove.sub(flyRight);
+    if (pressedKeys.has("KeyE")) flyMove.y += 1;
+    if (pressedKeys.has("KeyQ")) flyMove.y -= 1;
+    if (flyMove.lengthSq() > 0) {
+      flyMove.normalize().multiplyScalar(speed);
+      camera.position.add(flyMove);
+      controls.target.add(flyMove);
     }
   }
 
