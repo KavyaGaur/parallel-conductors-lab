@@ -92,25 +92,6 @@ function svgCircuitDiagrams() {
 
 export const EXPLAIN_SLIDES = [
   {
-    id: "01_title",
-    section: "Introduction",
-    title: "Force Between Two Parallel Current-Carrying Conductors",
-    durationMs: 7500,
-    camera: { pos: [0.06, 0.40, 1.06], target: [0.02, 0.23, 0.0] },
-    rig: { energized: false, mode: "parallel", showVectors: true, separation: 0.045, i1: 6, i2: 6 },
-    caption:
-      "Welcome to our CBSE Class 12 Physics investigatory working model: Force Between Two Parallel Current-Carrying Conductors.",
-    html: `
-      <p class="ex-sub">CBSE Class 12 Physics Practical &amp; Investigatory Project</p>
-      <div class="ex-cover-meta">
-        <div><strong>Topic:</strong> Magnetic force between parallel currents</div>
-        <div><strong>Chapter:</strong> Chapter 4 — Moving Charges and Magnetism</div>
-        <div><strong>Submitted by:</strong> __________________</div>
-        <div><strong>Class / Section:</strong> XII — ______</div>
-      </div>
-    `,
-  },
-  {
     id: "05_aim",
     section: "Experiment Overview",
     title: "Aim",
