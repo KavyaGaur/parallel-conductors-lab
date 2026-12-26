@@ -1,0 +1,97 @@
+[
+ {
+  "path": "manifest.json",
+  "bytes": 9197,
+  "sha256": "bb96de29bfc611beeb2b0cf41660a83e6328bfd97ae1301190427a62edf542d0"
+ },
+ {
+  "path": "sfx/foil_crinkle_01.mp3",
+  "bytes": 3452,
+  "sha256": "cfbfb4777347e74cf664bd6d91a8333483bcf704194039e8c86de2d49de3ffac"
+ },
+ {
+  "path": "sfx/foil_crinkle_01.wav",
+  "bytes": 17638,
+  "sha256": "c458cc889e953cabf2668c5f796a02b8657958a5d7053a94964ddb72c02978eb"
+ },
+ {
+  "path": "sfx/foil_crinkle_02.mp3",
+  "bytes": 3500,
+  "sha256": "de9263fa42a0c62fff4124936a653edaede06447bbb3b5010e7c3821090b4aa6"
+ },
+ {
+  "path": "sfx/foil_crinkle_02.wav",
+  "bytes": 18346,
+  "sha256": "7bb545a41921961ce7159bdac325565102afeebace7f733a16fb30ed96c7fbdf"
+ },
+ {
+  "path": "sfx/switch_press_01.mp3",
+  "bytes": 2132,
+  "sha256": "aa7c729a5ff76a81018f37d44bb5688f8e23bbc8d8f39f82b641aa2180d9d5c4"
+ },
+ {
+  "path": "sfx/switch_press_01.wav",
+  "bytes": 13760,
+  "sha256": "1b264524bc3be7c2e3785693e554d65274f3fb25fb52bd33b3b88550de21ff50"
+ },
+ {
+  "path": "sfx/switch_press_02.mp3",
+  "bytes": 2108,
+  "sha256": "daffa38ec3b374ca41b2585cc734f38ba9f8c7a307f7b9992b76a7711e47cdc7"
+ },
+ {
+  "path": "sfx/switch_press_02.wav",
+  "bytes": 13758,
+  "sha256": "b5c0227c4cdd25641efc983ab13925c770fb613d159cd4fb7f206c29acd2cfab"
+ },
+ {
+  "path": "sfx/switch_release_01.mp3",
+  "bytes": 2132,
+  "sha256": "7b55a175148eb44d94c71dcca43887893264e9c90a5378192d6d0984cb6be6f2"
+ },
+ {
+  "path": "sfx/switch_release_01.wav",
+  "bytes": 13982,
+  "sha256": "72611a4579c42b8425a87ce209b519e315d718f67ffcf2d1788b037e1977475e"
+ },
+ {
+  "path": "sfx/switch_release_02.mp3",
+  "bytes": 2012,
+  "sha256": "cd5285923f0136c78c3d4d8e0fbfa2a7c5ee9f267fcdfcbe584c0c0ef5788281"
+ },
+ {
+  "path": "sfx/switch_release_02.wav",
+  "bytes": 13798,
+  "sha256": "5ca71c5b8de916d9ee2458216b28a99c41d4609295a0304c006b2c57b53936c9"
+ },
+ {
+  "path": "sfx/toggle_flip_01.mp3",
+  "bytes": 2348,
+  "sha256": "62e93883bfc547ac14732a2a8477ab0e5f6d06e29cd94c5264204b7df9e03ba7"
+ },
+ {
+  "path": "sfx/toggle_flip_01.wav",
+  "bytes": 13218,
+  "sha256": "041d0a121e81e203f248b227b61256edddca5f3985116e799bb9bb51c17cc907"
+ },
+ {
+  "path": "sfx/toggle_flip_02.mp3",
+  "bytes": 2348,
+  "sha256": "5e00ac60f8d98e4143e51c17f359a53c365e6017c5fbecb91e5722fdf2a374ff"
+ },
+ {
+  "path": "sfx/toggle_flip_02.wav",
+  "bytes": 13218,
+  "sha256": "7741626e78549e9dc826afaa3fa046f5790f4c0f20de6589c00628b49d85ed1f"
+ },
+ {
+  "path": "sfx/transformer_hum_01.mp3",
+  "bytes": 21116,
+  "sha256": "e68a790ad703fb593530acb93ec0417292fa6622bced76c09598dd12f9ba223d"
+ },
+ {
+  "path": "sfx/transformer_hum_01.wav",
+  "bytes": 384112,
+  "sha256": "613ed6c3d7de016ed59014a5bef43eeb5ce977ef30579d9e9cdda9930f2495be"
+ }
+]
