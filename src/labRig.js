@@ -554,9 +554,14 @@ export class LabRig {
         this.pushBtnMat = c.material;
       }
     });
-    this.pushBtnHaloMat = addOutlineHalo(btnGltf.scene, 0xff3b2f, 1.14);
+    this.pushBtnHaloMat = addOutlineHalo(btnGltf.scene, 0xff3b2f, 1.12);
     this.pushButtonMesh = btnGltf.scene;
     this.standGroup.add(btnGltf.scene);
+
+    // Soft red bounce light spilling onto the black housing, brass bezel & wooden base
+    this.pushBtnLight = new THREE.PointLight(0xff3b2f, 0.0, 0.16, 2.0);
+    this.pushBtnLight.position.set(PUSH_BTN_LOCAL.x, PUSH_BTN_LOCAL.y + 0.022, PUSH_BTN_LOCAL.z + 0.014);
+    this.standGroup.add(this.pushBtnLight);
 
     // 4. DPDT toggle lever (interactive with soft white outline glow)
     this.toggleLeverPivot = new THREE.Group();
@@ -572,9 +577,14 @@ export class LabRig {
         this.toggleMats.push(c.material);
       }
     });
-    this.toggleHaloMat = addOutlineHalo(leverGltf.scene, 0xf2f6ff, 1.24);
+    this.toggleHaloMat = addOutlineHalo(leverGltf.scene, 0xf2f6ff, 1.18);
     this.toggleLeverPivot.add(leverGltf.scene);
     this.standGroup.add(this.toggleLeverPivot);
+
+    // Soft white bounce light spilling onto the brushed steel plate & wood
+    this.toggleLight = new THREE.PointLight(0xeef4ff, 0.0, 0.15, 2.0);
+    this.toggleLight.position.set(DPDT_LOCAL.x, DPDT_LOCAL.y + 0.026, DPDT_LOCAL.z + 0.016);
+    this.standGroup.add(this.toggleLight);
 
     // 5. Battery Eliminator box (with procedural hammertone normal map on steel chassis)
     const hammerNormal = createHammertoneNormalMap();
@@ -643,9 +653,14 @@ export class LabRig {
     // Bob knob axis is +Y; rotate so knob extends along +Z facing viewer
     knobGltf.scene.rotation.x = Math.PI * 0.5;
     knobGltf.scene.scale.setScalar(0.78);
-    this.knobHaloMat = addOutlineHalo(knobGltf.scene, 0xf2f6ff, 1.12);
+    this.knobHaloMat = addOutlineHalo(knobGltf.scene, 0xf2f6ff, 1.10);
     this.voltageKnobPivot.add(knobGltf.scene);
     this.psuGroup.add(this.voltageKnobPivot);
+
+    // Soft white bounce light spilling onto the anodized faceplate & voltage markings
+    this.knobLight = new THREE.PointLight(0xeef4ff, 0.0, 0.14, 2.0);
+    this.knobLight.position.set(0, 0.068, 0.106);
+    this.psuGroup.add(this.knobLight);
 
     this.hoveredControl = null;
 
@@ -1027,38 +1042,50 @@ export class LabRig {
       const targetLight = physics.energized ? 0.22 : 0.0;
       this.ledLight.intensity += (targetLight - this.ledLight.intensity) * Math.min(1, dt * 18);
     }
-    // Soft red bloom glow on red push-button (subtle hover, richer when energized)
+    // Soft red bloom glow on red push-button + surface bounce light onto wood/housing
     if (this.pushBtnMat) {
-      const btnHover = this.hoveredControl === "push_button" ? 0.55 : 0.0;
-      const targetBtnGlow = physics.energized ? 0.95 : btnHover;
+      const btnHover = this.hoveredControl === "push_button" ? 0.45 : 0.0;
+      const targetBtnGlow = physics.energized ? 0.92 : btnHover;
       this.pushBtnMat.emissiveIntensity +=
-        (targetBtnGlow - this.pushBtnMat.emissiveIntensity) * Math.min(1, dt * 16);
+        (targetBtnGlow - this.pushBtnMat.emissiveIntensity) * Math.min(1, dt * 14);
     }
     if (this.pushBtnHaloMat) {
-      const targetHalo = physics.energized ? 0.62 : (this.hoveredControl === "push_button" ? 0.44 : 0.0);
-      this.pushBtnHaloMat.opacity += (targetHalo - this.pushBtnHaloMat.opacity) * Math.min(1, dt * 16);
+      const targetHalo = physics.energized ? 0.34 : (this.hoveredControl === "push_button" ? 0.24 : 0.0);
+      this.pushBtnHaloMat.opacity += (targetHalo - this.pushBtnHaloMat.opacity) * Math.min(1, dt * 14);
     }
-    // Soft white outline glow on DPDT toggle switch on hover
+    if (this.pushBtnLight) {
+      const targetBtnLight = physics.energized ? 0.28 : (this.hoveredControl === "push_button" ? 0.16 : 0.0);
+      this.pushBtnLight.intensity += (targetBtnLight - this.pushBtnLight.intensity) * Math.min(1, dt * 14);
+    }
+    // Soft white glow on DPDT toggle switch + surface bounce light onto steel plate
     if (this.toggleMats) {
-      const targetToggleGlow = this.hoveredControl === "dpdt_toggle" ? 0.28 : 0.0;
+      const targetToggleGlow = this.hoveredControl === "dpdt_toggle" ? 0.22 : 0.0;
       this.toggleMats.forEach((m) => {
-        m.emissiveIntensity += (targetToggleGlow - m.emissiveIntensity) * Math.min(1, dt * 16);
+        m.emissiveIntensity += (targetToggleGlow - m.emissiveIntensity) * Math.min(1, dt * 14);
       });
     }
     if (this.toggleHaloMat) {
-      const targetHalo = this.hoveredControl === "dpdt_toggle" ? 0.48 : 0.0;
-      this.toggleHaloMat.opacity += (targetHalo - this.toggleHaloMat.opacity) * Math.min(1, dt * 16);
+      const targetHalo = this.hoveredControl === "dpdt_toggle" ? 0.26 : 0.0;
+      this.toggleHaloMat.opacity += (targetHalo - this.toggleHaloMat.opacity) * Math.min(1, dt * 14);
     }
-    // Soft white outline glow on Battery Eliminator voltage dial on hover
+    if (this.toggleLight) {
+      const targetToggleLight = this.hoveredControl === "dpdt_toggle" ? 0.22 : 0.0;
+      this.toggleLight.intensity += (targetToggleLight - this.toggleLight.intensity) * Math.min(1, dt * 14);
+    }
+    // Soft white glow on Battery Eliminator voltage dial + surface bounce light onto faceplate
     if (this.knobMats) {
-      const targetKnobGlow = this.hoveredControl === "voltage_dial" ? 0.25 : 0.0;
+      const targetKnobGlow = this.hoveredControl === "voltage_dial" ? 0.18 : 0.0;
       this.knobMats.forEach((m) => {
-        m.emissiveIntensity += (targetKnobGlow - m.emissiveIntensity) * Math.min(1, dt * 16);
+        m.emissiveIntensity += (targetKnobGlow - m.emissiveIntensity) * Math.min(1, dt * 14);
       });
     }
     if (this.knobHaloMat) {
-      const targetHalo = this.hoveredControl === "voltage_dial" ? 0.45 : 0.0;
-      this.knobHaloMat.opacity += (targetHalo - this.knobHaloMat.opacity) * Math.min(1, dt * 16);
+      const targetHalo = this.hoveredControl === "voltage_dial" ? 0.24 : 0.0;
+      this.knobHaloMat.opacity += (targetHalo - this.knobHaloMat.opacity) * Math.min(1, dt * 14);
+    }
+    if (this.knobLight) {
+      const targetKnobLight = this.hoveredControl === "voltage_dial" ? 0.20 : 0.0;
+      this.knobLight.intensity += (targetKnobLight - this.knobLight.intensity) * Math.min(1, dt * 14);
     }
     // Subtle hover/tutorial rim highlight when hovering or dragging foil strips along X
     const foilHighlighted = this.hoveredControl === "foil_left" || this.hoveredControl === "foil_right";
