@@ -149,11 +149,12 @@ const vignettePass = new ShaderPass(VignetteShader);
 composer.addPass(vignettePass);
 composer.addPass(new OutputPass());
 
-let darkMode = false;
+let darkMode = true;
 try {
-  darkMode = localStorage.getItem("lab_theme") === "dark";
+  const savedTheme = localStorage.getItem("lab_theme");
+  darkMode = savedTheme !== "light";
 } catch {
-  darkMode = false;
+  darkMode = true;
 }
 
 function applyTheme(isDark) {
