@@ -114,7 +114,19 @@
         <button id="explain-play" type="button" class="ex-btn ex-btn-primary" aria-pressed="true">Pause</button>
         <button id="explain-next" type="button" class="ex-btn">Next</button>
         <button id="explain-voice" type="button" class="ex-btn" aria-pressed="true">Voice On</button>
+        <button id="explain-tts-btn" type="button" class="ex-btn" aria-expanded="false">Gemini TTS</button>
         <button id="explain-close" type="button" class="ex-btn">Exit</button>
+      </div>
+      <div id="explain-tts-popover" class="tts-popover hidden" aria-label="Gemini TTS settings">
+        <input id="tts-api-key" type="password" class="tts-input" placeholder="Paste Gemini API key" autocomplete="off" />
+        <select id="tts-voice-select" class="tts-select" aria-label="Gemini TTS voice">
+          <option value="Kore">Kore (firm)</option>
+          <option value="Charon">Charon (informative)</option>
+          <option value="Aoede">Aoede (breezy)</option>
+          <option value="Sulafat">Sulafat (warm)</option>
+          <option value="Puck">Puck (upbeat)</option>
+        </select>
+        <button id="tts-save-btn" type="button" class="ex-btn ex-btn-primary">Save</button>
       </div>
     </div>
   </section>
