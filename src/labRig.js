@@ -1041,16 +1041,27 @@ export class LabRig {
         ring.rotation.z = isParallel ? 0 : Math.PI;
       });
 
-      // Cobalt-blue force arrows F/l at midpoint
+      // Cobalt-blue force arrows F/l at midpoint.
+      // For attraction (parallel), place arrows outside each strip pointing INWARD toward
+      // the centerline so they never cross through each other when strips bow close together.
       const midY = FOIL_Y_BOTTOM + FOIL_HEIGHT * 0.5;
-      const forceScale = THREE.MathUtils.clamp((physics.forcePerLength / 0.00055) * 0.85 + 0.55, 0.55, 1.85) * opacityDim;
+      const forceScale = THREE.MathUtils.clamp((physics.forcePerLength / 0.00055) * 0.72 + 0.5, 0.5, 1.35) * opacityDim;
+      const arrowLen = 0.057 * forceScale;
+      const stripXL = -halfR + midDefl;
+      const stripXR = halfR - midDefl;
 
-      this.forceArrowL.position.set(-halfR + midDefl, midY, 0.0);
-      this.forceArrowL.rotation.z = isParallel ? -Math.PI * 0.5 : Math.PI * 0.5;
+      if (isParallel) {
+        this.forceArrowL.position.set(stripXL - arrowLen - 0.006, midY, 0.006);
+        this.forceArrowL.rotation.z = -Math.PI * 0.5; // points +X (inward)
+        this.forceArrowR.position.set(stripXR + arrowLen + 0.006, midY, 0.006);
+        this.forceArrowR.rotation.z = Math.PI * 0.5;  // points -X (inward)
+      } else {
+        this.forceArrowL.position.set(stripXL - 0.006, midY, 0.006);
+        this.forceArrowL.rotation.z = Math.PI * 0.5;  // points -X (outward)
+        this.forceArrowR.position.set(stripXR + 0.006, midY, 0.006);
+        this.forceArrowR.rotation.z = -Math.PI * 0.5; // points +X (outward)
+      }
       this.forceArrowL.scale.setScalar(forceScale);
-
-      this.forceArrowR.position.set(halfR - midDefl, midY, 0.0);
-      this.forceArrowR.rotation.z = isParallel ? Math.PI * 0.5 : -Math.PI * 0.5;
       this.forceArrowR.scale.setScalar(forceScale);
     }
   }
