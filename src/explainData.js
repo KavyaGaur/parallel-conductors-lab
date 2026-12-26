@@ -93,7 +93,7 @@ function svgCircuitDiagrams() {
 export const EXPLAIN_SLIDES = [
   {
     id: "01_title",
-    section: "Front Matter · 1/4",
+    section: "Introduction",
     title: "Force Between Two Parallel Current-Carrying Conductors",
     durationMs: 7500,
     camera: { pos: [0.06, 0.40, 1.06], target: [0.02, 0.23, 0.0] },
@@ -108,65 +108,6 @@ export const EXPLAIN_SLIDES = [
         <div><strong>Submitted by:</strong> __________________</div>
         <div><strong>Class / Section:</strong> XII — ______</div>
       </div>
-    `,
-  },
-  {
-    id: "02_certificate",
-    section: "Front Matter · 2/4",
-    title: "Certificate",
-    durationMs: 6500,
-    camera: { pos: [-0.28, 0.34, 0.92], target: [-0.04, 0.22, 0.0] },
-    rig: { energized: false, mode: "parallel", showVectors: false },
-    caption:
-      "This certificate verifies that the working model and practical report have been completed as original student work for the CBSE Class 12 Physics examination.",
-    html: `
-      <p class="ex-prose">
-        This is to certify that <strong>__________________</strong> of Class XII has
-        satisfactorily completed the Physics investigatory working model titled
-        <em>“Force Between Two Parallel Current-Carrying Conductors”</em> under the
-        guidance of the Physics Department during the academic session.
-      </p>
-      <div class="ex-sig-row">
-        <span>Internal Examiner</span>
-        <span>External Examiner</span>
-      </div>
-    `,
-  },
-  {
-    id: "03_acknowledgement",
-    section: "Front Matter · 3/4",
-    title: "Acknowledgement",
-    durationMs: 6000,
-    camera: { pos: [0.36, 0.34, 0.88], target: [0.06, 0.20, 0.0] },
-    rig: { energized: false, mode: "parallel", showVectors: false },
-    caption:
-      "We thank our Physics teacher, lab assistant, school administration, and parents for their guidance and support in assembling this apparatus.",
-    html: `
-      <p class="ex-prose">
-        I express sincere gratitude to my Physics teacher and laboratory assistant for
-        providing the school DC Battery Eliminator, guidance on safe low-voltage wiring,
-        and continuous encouragement throughout the construction of this working model.
-      </p>
-    `,
-  },
-  {
-    id: "04_index",
-    section: "Front Matter · 4/4",
-    title: "Index",
-    durationMs: 6500,
-    camera: { pos: [0.06, 0.44, 1.04], target: [0.02, 0.23, 0.0] },
-    rig: { energized: false, mode: "parallel", showVectors: true },
-    caption:
-      "Our walkthrough covers the aim, apparatus required, Chapter 4 theory derivation, dual circuit diagrams, procedure, observations, and precautions.",
-    html: `
-      <ol class="ex-index">
-        <li>Aim</li>
-        <li>Apparatus Required</li>
-        <li>Principle &amp; Theory (Ch 4 Derivation)</li>
-        <li>Circuit Diagrams (Parallel &amp; Antiparallel)</li>
-        <li>Procedure &amp; Observation Table</li>
-        <li>Precautions &amp; Sources of Error</li>
-      </ol>
     `,
   },
   {
