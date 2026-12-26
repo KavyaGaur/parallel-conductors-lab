@@ -1,0 +1,392 @@
+{
+ "schema": "sound-effects-export/1",
+ "made_by": "sound-effects 0.5.2",
+ "target": "web",
+ "render": "render_1",
+ "title": "Parallel Conductors Physics Lab",
+ "rate": 48000,
+ "formats": [
+  "mp3",
+  "wav"
+ ],
+ "level": {
+  "mode": "match",
+  "ceiling_dbtp": -1.0,
+  "target_lufs": -24.340715110234548,
+  "limited_by": "switch_press_02",
+  "held": true,
+  "next": {
+   "sound": "switch_press",
+   "rise_db": 1.91,
+   "then": "switch_release_02"
+  }
+ },
+ "files": 18,
+ "sounds": [
+  {
+   "id": "switch_press",
+   "category": "foley",
+   "use": "one_shot",
+   "channels": 1,
+   "trim_db": 0.0,
+   "notes": "Momentary push-button pressed down: bakelite snap, wooden base knock, spring contact",
+   "files": [
+    {
+     "path": "sfx/switch_press_01.mp3",
+     "variant": 1,
+     "format": "mp3",
+     "bits": null,
+     "channels": 1,
+     "time_shift_ms": 0.0,
+     "loop": null,
+     "frames": 6858,
+     "frames_added": 0,
+     "true_peak_dbtp": -1.7445680720280843,
+     "loudness_lufs": -24.319151209331316,
+     "loudness_measure": "brief",
+     "bytes": 2132
+    },
+    {
+     "path": "sfx/switch_press_01.wav",
+     "variant": 1,
+     "format": "wav",
+     "bits": 16,
+     "channels": 1,
+     "loop": null,
+     "frames": 6858,
+     "frames_added": 0,
+     "true_peak_dbtp": -1.8292247772594816,
+     "loudness_lufs": -24.340737076854378,
+     "loudness_measure": "brief",
+     "bytes": 13760
+    },
+    {
+     "path": "sfx/switch_press_02.mp3",
+     "variant": 2,
+     "format": "mp3",
+     "bits": null,
+     "channels": 1,
+     "time_shift_ms": 0.0,
+     "loop": null,
+     "frames": 6857,
+     "frames_added": 0,
+     "true_peak_dbtp": -1.0516138864293287,
+     "loudness_lufs": -24.40039631353186,
+     "loudness_measure": "brief",
+     "bytes": 2108
+    },
+    {
+     "path": "sfx/switch_press_02.wav",
+     "variant": 2,
+     "format": "wav",
+     "bits": 16,
+     "channels": 1,
+     "loop": null,
+     "frames": 6857,
+     "frames_added": 0,
+     "true_peak_dbtp": -1.0050579357598532,
+     "loudness_lufs": -24.340721811692323,
+     "loudness_measure": "brief",
+     "bytes": 13758
+    }
+   ],
+   "engine": {
+    "play": "decodeAudioData, then an AudioBufferSourceNode per play",
+    "sources": [
+     "mdn_buffer_source",
+     "mdn_codecs"
+    ]
+   }
+  },
+  {
+   "id": "switch_release",
+   "category": "foley",
+   "use": "one_shot",
+   "channels": 1,
+   "trim_db": -2.0,
+   "notes": "Momentary push-button spring return click",
+   "files": [
+    {
+     "path": "sfx/switch_release_01.mp3",
+     "variant": 1,
+     "format": "mp3",
+     "bits": null,
+     "channels": 1,
+     "time_shift_ms": 0.0,
+     "loop": null,
+     "frames": 6969,
+     "frames_added": 0,
+     "true_peak_dbtp": -3.1887666987250403,
+     "loudness_lufs": -26.378499827816537,
+     "loudness_measure": "brief",
+     "bytes": 2132
+    },
+    {
+     "path": "sfx/switch_release_01.wav",
+     "variant": 1,
+     "format": "wav",
+     "bits": 16,
+     "channels": 1,
+     "loop": null,
+     "frames": 6969,
+     "frames_added": 0,
+     "true_peak_dbtp": -3.1669940736766073,
+     "loudness_lufs": -26.340715990739152,
+     "loudness_measure": "brief",
+     "bytes": 13982
+    },
+    {
+     "path": "sfx/switch_release_02.mp3",
+     "variant": 2,
+     "format": "mp3",
+     "bits": null,
+     "channels": 1,
+     "time_shift_ms": 0.0,
+     "loop": null,
+     "frames": 6877,
+     "frames_added": 0,
+     "true_peak_dbtp": -2.72657934736976,
+     "loudness_lufs": -26.36546934126638,
+     "loudness_measure": "brief",
+     "bytes": 2012
+    },
+    {
+     "path": "sfx/switch_release_02.wav",
+     "variant": 2,
+     "format": "wav",
+     "bits": 16,
+     "channels": 1,
+     "loop": null,
+     "frames": 6877,
+     "frames_added": 0,
+     "true_peak_dbtp": -2.672474715892375,
+     "loudness_lufs": -26.340683160730507,
+     "loudness_measure": "brief",
+     "bytes": 13798
+    }
+   ],
+   "engine": {
+    "play": "decodeAudioData, then an AudioBufferSourceNode per play",
+    "sources": [
+     "mdn_buffer_source",
+     "mdn_codecs"
+    ]
+   }
+  },
+  {
+   "id": "toggle_flip",
+   "category": "foley",
+   "use": "one_shot",
+   "channels": 1,
+   "trim_db": -1.0,
+   "notes": "Heavy metallic DPDT toggle switch snap",
+   "files": [
+    {
+     "path": "sfx/toggle_flip_01.mp3",
+     "variant": 1,
+     "format": "mp3",
+     "bits": null,
+     "channels": 1,
+     "time_shift_ms": 0.0,
+     "loop": null,
+     "frames": 6587,
+     "frames_added": 0,
+     "true_peak_dbtp": -2.403370440585354,
+     "loudness_lufs": -25.33390733961212,
+     "loudness_measure": "brief",
+     "bytes": 2348
+    },
+    {
+     "path": "sfx/toggle_flip_01.wav",
+     "variant": 1,
+     "format": "wav",
+     "bits": 16,
+     "channels": 1,
+     "loop": null,
+     "frames": 6587,
+     "frames_added": 0,
+     "true_peak_dbtp": -2.3821933008142953,
+     "loudness_lufs": -25.34066836599707,
+     "loudness_measure": "brief",
+     "bytes": 13218
+    },
+    {
+     "path": "sfx/toggle_flip_02.mp3",
+     "variant": 2,
+     "format": "mp3",
+     "bits": null,
+     "channels": 1,
+     "time_shift_ms": 0.0,
+     "loop": null,
+     "frames": 6587,
+     "frames_added": 0,
+     "true_peak_dbtp": -2.3765564778494213,
+     "loudness_lufs": -25.314589257351294,
+     "loudness_measure": "brief",
+     "bytes": 2348
+    },
+    {
+     "path": "sfx/toggle_flip_02.wav",
+     "variant": 2,
+     "format": "wav",
+     "bits": 16,
+     "channels": 1,
+     "loop": null,
+     "frames": 6587,
+     "frames_added": 0,
+     "true_peak_dbtp": -2.4023125009698507,
+     "loudness_lufs": -25.340728440939227,
+     "loudness_measure": "brief",
+     "bytes": 13218
+    }
+   ],
+   "engine": {
+    "play": "decodeAudioData, then an AudioBufferSourceNode per play",
+    "sources": [
+     "mdn_buffer_source",
+     "mdn_codecs"
+    ]
+   }
+  },
+  {
+   "id": "transformer_hum",
+   "category": "ambience",
+   "use": "loop",
+   "channels": 1,
+   "trim_db": -10.0,
+   "notes": "Low 50 Hz / 100 Hz step-down lab transformer hum while energized",
+   "files": [
+    {
+     "path": "sfx/transformer_hum_01.mp3",
+     "variant": 1,
+     "format": "mp3",
+     "bits": null,
+     "channels": 1,
+     "time_shift_ms": 0.0,
+     "loop": {
+      "start": 0,
+      "end": 192000,
+      "note": "set the loop in the engine"
+     },
+     "frames": 192000,
+     "frames_added": 0,
+     "true_peak_dbtp": -23.15563184359953,
+     "loudness_lufs": -34.33999401247697,
+     "loudness_measure": "integrated",
+     "seam_step": 0.0012814179062843323,
+     "seam_largest_inner_step": 0.022036761045455933,
+     "bytes": 21116
+    },
+    {
+     "path": "sfx/transformer_hum_01.wav",
+     "variant": 1,
+     "format": "wav",
+     "bits": 16,
+     "channels": 1,
+     "loop": {
+      "start": 0,
+      "end": 192000,
+      "smpl_end": 191999
+     },
+     "frames": 192000,
+     "frames_added": 0,
+     "true_peak_dbtp": -24.722718545123307,
+     "loudness_lufs": -34.34072301427267,
+     "loudness_measure": "integrated",
+     "seam_step": 0.0001220703125,
+     "seam_largest_inner_step": 0.001007080078125,
+     "bytes": 384112
+    }
+   ],
+   "engine": {
+    "play": "decodeAudioData, then an AudioBufferSourceNode per play",
+    "sources": [
+     "mdn_buffer_source",
+     "mdn_codecs"
+    ],
+    "loop": "AudioBufferSourceNode.loop = true"
+   },
+   "loop_seconds": 4.0
+  },
+  {
+   "id": "foil_crinkle",
+   "category": "foley",
+   "use": "one_shot",
+   "channels": 1,
+   "trim_db": -9.0,
+   "notes": "Delicate metallic aluminium foil crinkle as strips bow",
+   "files": [
+    {
+     "path": "sfx/foil_crinkle_01.mp3",
+     "variant": 1,
+     "format": "mp3",
+     "bits": null,
+     "channels": 1,
+     "time_shift_ms": 0.0,
+     "loop": null,
+     "frames": 8797,
+     "frames_added": 0,
+     "true_peak_dbtp": -15.568119599527616,
+     "loudness_lufs": -33.35926485573043,
+     "loudness_measure": "brief",
+     "bytes": 3452
+    },
+    {
+     "path": "sfx/foil_crinkle_01.wav",
+     "variant": 1,
+     "format": "wav",
+     "bits": 16,
+     "channels": 1,
+     "loop": null,
+     "frames": 8797,
+     "frames_added": 0,
+     "true_peak_dbtp": -15.533197705777578,
+     "loudness_lufs": -33.34069223797137,
+     "loudness_measure": "brief",
+     "bytes": 17638
+    },
+    {
+     "path": "sfx/foil_crinkle_02.mp3",
+     "variant": 2,
+     "format": "mp3",
+     "bits": null,
+     "channels": 1,
+     "time_shift_ms": 0.0,
+     "loop": null,
+     "frames": 9151,
+     "frames_added": 0,
+     "true_peak_dbtp": -13.988883777923895,
+     "loudness_lufs": -33.331478403935726,
+     "loudness_measure": "brief",
+     "bytes": 3500
+    },
+    {
+     "path": "sfx/foil_crinkle_02.wav",
+     "variant": 2,
+     "format": "wav",
+     "bits": 16,
+     "channels": 1,
+     "loop": null,
+     "frames": 9151,
+     "frames_added": 0,
+     "true_peak_dbtp": -13.900099173631206,
+     "loudness_lufs": -33.34089775665412,
+     "loudness_measure": "brief",
+     "bytes": 18346
+    }
+   ],
+   "engine": {
+    "play": "decodeAudioData, then an AudioBufferSourceNode per play",
+    "sources": [
+     "mdn_buffer_source",
+     "mdn_codecs"
+    ]
+   }
+  }
+ ],
+ "flags": [],
+ "sources": {
+  "mdn_buffer_source": "MDN Web Docs: AudioBufferSourceNode.loop",
+  "mdn_codecs": "MDN Web Docs: Web audio codec guide"
+ }
+}
