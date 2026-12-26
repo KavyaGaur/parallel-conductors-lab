@@ -514,22 +514,48 @@ export class LabRig {
     this.bindingPosts.topL = makePost(true);
     this.bindingPosts.topR = makePost(true);
 
-    // 3. Push-button plunger (interactive) with subtle warm translucent glow when energized
+    const addOutlineHalo = (targetGroup, colorHex, inflate = 1.12) => {
+      const mat = new THREE.MeshBasicMaterial({
+        color: colorHex,
+        side: THREE.BackSide,
+        transparent: true,
+        opacity: 0.0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        toneMapped: false,
+      });
+      const meshes = [];
+      targetGroup.traverse((c) => {
+        if (c.isMesh && !c.userData.isHalo) meshes.push(c);
+      });
+      meshes.forEach((c) => {
+        const halo = new THREE.Mesh(c.geometry, mat);
+        halo.userData.isHalo = true;
+        halo.position.copy(c.position);
+        halo.rotation.copy(c.rotation);
+        halo.scale.copy(c.scale).multiplyScalar(inflate);
+        c.parent.add(halo);
+      });
+      return mat;
+    };
+
+    // 3. Push-button plunger (interactive) with soft red bloom outline glow
     prepShadows(btnGltf.scene);
     btnGltf.scene.position.copy(PUSH_BTN_LOCAL);
     btnGltf.scene.traverse((c) => {
       if (c.isMesh) {
         c.userData.interactive = "push_button";
         c.material = c.material.clone();
-        c.material.emissive = new THREE.Color(0x9a1c14);
+        c.material.emissive = new THREE.Color(0xc92a22);
         c.material.emissiveIntensity = 0.0;
         this.pushBtnMat = c.material;
       }
     });
+    this.pushBtnHaloMat = addOutlineHalo(btnGltf.scene, 0xff3b2f, 1.14);
     this.pushButtonMesh = btnGltf.scene;
     this.standGroup.add(btnGltf.scene);
 
-    // 4. DPDT toggle lever (interactive with hover glow)
+    // 4. DPDT toggle lever (interactive with soft white outline glow)
     this.toggleLeverPivot = new THREE.Group();
     this.toggleLeverPivot.position.copy(DPDT_LOCAL);
     this.toggleMats = [];
@@ -538,11 +564,12 @@ export class LabRig {
       if (c.isMesh) {
         c.userData.interactive = "dpdt_toggle";
         c.material = c.material.clone();
-        c.material.emissive = new THREE.Color(0x60a5fa);
+        c.material.emissive = new THREE.Color(0xeef4ff);
         c.material.emissiveIntensity = 0.0;
         this.toggleMats.push(c.material);
       }
     });
+    this.toggleHaloMat = addOutlineHalo(leverGltf.scene, 0xf2f6ff, 1.24);
     this.toggleLeverPivot.add(leverGltf.scene);
     this.standGroup.add(this.toggleLeverPivot);
 
@@ -596,7 +623,7 @@ export class LabRig {
     this.ledLight.position.set(-0.054, 0.095, 0.092);
     this.psuGroup.add(this.ledLight);
 
-    // 6. Rotary voltage selector knob mounted on PSU faceplate (draggable + hover glow)
+    // 6. Rotary voltage selector knob mounted on PSU faceplate (draggable + soft white outline glow)
     this.voltageKnobPivot = new THREE.Group();
     this.voltageKnobPivot.position.set(0, 0.068, 0.0775);
     this.knobMats = [];
@@ -605,7 +632,7 @@ export class LabRig {
       if (c.isMesh) {
         c.userData.interactive = "voltage_dial";
         c.material = c.material.clone();
-        c.material.emissive = new THREE.Color(0xfbbf24);
+        c.material.emissive = new THREE.Color(0xeef4ff);
         c.material.emissiveIntensity = 0.0;
         this.knobMats.push(c.material);
       }
@@ -613,6 +640,7 @@ export class LabRig {
     // Bob knob axis is +Y; rotate so knob extends along +Z facing viewer
     knobGltf.scene.rotation.x = Math.PI * 0.5;
     knobGltf.scene.scale.setScalar(0.78);
+    this.knobHaloMat = addOutlineHalo(knobGltf.scene, 0xf2f6ff, 1.12);
     this.voltageKnobPivot.add(knobGltf.scene);
     this.psuGroup.add(this.voltageKnobPivot);
 
@@ -994,26 +1022,38 @@ export class LabRig {
       const targetLight = physics.energized ? 0.22 : 0.0;
       this.ledLight.intensity += (targetLight - this.ledLight.intensity) * Math.min(1, dt * 18);
     }
-    // Subtle translucent subsurface glow on energized / hovered red push-button cap
+    // Soft red bloom glow on red push-button (subtle hover, richer when energized)
     if (this.pushBtnMat) {
-      const btnHover = this.hoveredControl === "push_button" ? 0.42 : 0.0;
-      const targetBtnGlow = physics.energized ? 0.65 : btnHover;
+      const btnHover = this.hoveredControl === "push_button" ? 0.55 : 0.0;
+      const targetBtnGlow = physics.energized ? 0.95 : btnHover;
       this.pushBtnMat.emissiveIntensity +=
-        (targetBtnGlow - this.pushBtnMat.emissiveIntensity) * Math.min(1, dt * 18);
+        (targetBtnGlow - this.pushBtnMat.emissiveIntensity) * Math.min(1, dt * 16);
     }
-    // Tactile hover glow on DPDT toggle lever
+    if (this.pushBtnHaloMat) {
+      const targetHalo = physics.energized ? 0.62 : (this.hoveredControl === "push_button" ? 0.44 : 0.0);
+      this.pushBtnHaloMat.opacity += (targetHalo - this.pushBtnHaloMat.opacity) * Math.min(1, dt * 16);
+    }
+    // Soft white outline glow on DPDT toggle switch on hover
     if (this.toggleMats) {
-      const targetToggleGlow = this.hoveredControl === "dpdt_toggle" ? 0.55 : 0.0;
+      const targetToggleGlow = this.hoveredControl === "dpdt_toggle" ? 0.28 : 0.0;
       this.toggleMats.forEach((m) => {
-        m.emissiveIntensity += (targetToggleGlow - m.emissiveIntensity) * Math.min(1, dt * 18);
+        m.emissiveIntensity += (targetToggleGlow - m.emissiveIntensity) * Math.min(1, dt * 16);
       });
     }
-    // Tactile hover glow on Battery Eliminator voltage dial
+    if (this.toggleHaloMat) {
+      const targetHalo = this.hoveredControl === "dpdt_toggle" ? 0.48 : 0.0;
+      this.toggleHaloMat.opacity += (targetHalo - this.toggleHaloMat.opacity) * Math.min(1, dt * 16);
+    }
+    // Soft white outline glow on Battery Eliminator voltage dial on hover
     if (this.knobMats) {
-      const targetKnobGlow = this.hoveredControl === "voltage_dial" ? 0.45 : 0.0;
+      const targetKnobGlow = this.hoveredControl === "voltage_dial" ? 0.25 : 0.0;
       this.knobMats.forEach((m) => {
-        m.emissiveIntensity += (targetKnobGlow - m.emissiveIntensity) * Math.min(1, dt * 18);
+        m.emissiveIntensity += (targetKnobGlow - m.emissiveIntensity) * Math.min(1, dt * 16);
       });
+    }
+    if (this.knobHaloMat) {
+      const targetHalo = this.hoveredControl === "voltage_dial" ? 0.45 : 0.0;
+      this.knobHaloMat.opacity += (targetHalo - this.knobHaloMat.opacity) * Math.min(1, dt * 16);
     }
     // Gentle drift of atmospheric dust motes
     if (this.dustPoints) {
