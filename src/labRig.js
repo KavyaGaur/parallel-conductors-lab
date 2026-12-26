@@ -554,7 +554,7 @@ export class LabRig {
         this.pushBtnMat = c.material;
       }
     });
-    this.pushBtnHaloMat = addOutlineHalo(btnGltf.scene, 0xff3b2f, 1.12);
+    this.pushBtnHaloMat = addOutlineHalo(btnGltf.scene, 0xff3b2f, 1.05);
     this.pushButtonMesh = btnGltf.scene;
     this.standGroup.add(btnGltf.scene);
 
@@ -577,7 +577,7 @@ export class LabRig {
         this.toggleMats.push(c.material);
       }
     });
-    this.toggleHaloMat = addOutlineHalo(leverGltf.scene, 0xf2f6ff, 1.18);
+    this.toggleHaloMat = addOutlineHalo(leverGltf.scene, 0xf2f6ff, 1.05);
     this.toggleLeverPivot.add(leverGltf.scene);
     this.standGroup.add(this.toggleLeverPivot);
 
@@ -653,7 +653,7 @@ export class LabRig {
     // Bob knob axis is +Y; rotate so knob extends along +Z facing viewer
     knobGltf.scene.rotation.x = Math.PI * 0.5;
     knobGltf.scene.scale.setScalar(0.78);
-    this.knobHaloMat = addOutlineHalo(knobGltf.scene, 0xf2f6ff, 1.10);
+    this.knobHaloMat = addOutlineHalo(knobGltf.scene, 0xf2f6ff, 1.04);
     this.voltageKnobPivot.add(knobGltf.scene);
     this.psuGroup.add(this.voltageKnobPivot);
 
@@ -1050,7 +1050,7 @@ export class LabRig {
         (targetBtnGlow - this.pushBtnMat.emissiveIntensity) * Math.min(1, dt * 14);
     }
     if (this.pushBtnHaloMat) {
-      const targetHalo = physics.energized ? 0.34 : (this.hoveredControl === "push_button" ? 0.24 : 0.0);
+      const targetHalo = physics.energized ? 0.22 : (this.hoveredControl === "push_button" ? 0.14 : 0.0);
       this.pushBtnHaloMat.opacity += (targetHalo - this.pushBtnHaloMat.opacity) * Math.min(1, dt * 14);
     }
     if (this.pushBtnLight) {
@@ -1065,7 +1065,7 @@ export class LabRig {
       });
     }
     if (this.toggleHaloMat) {
-      const targetHalo = this.hoveredControl === "dpdt_toggle" ? 0.26 : 0.0;
+      const targetHalo = this.hoveredControl === "dpdt_toggle" ? 0.16 : 0.0;
       this.toggleHaloMat.opacity += (targetHalo - this.toggleHaloMat.opacity) * Math.min(1, dt * 14);
     }
     if (this.toggleLight) {
@@ -1080,7 +1080,7 @@ export class LabRig {
       });
     }
     if (this.knobHaloMat) {
-      const targetHalo = this.hoveredControl === "voltage_dial" ? 0.24 : 0.0;
+      const targetHalo = this.hoveredControl === "voltage_dial" ? 0.16 : 0.0;
       this.knobHaloMat.opacity += (targetHalo - this.knobHaloMat.opacity) * Math.min(1, dt * 14);
     }
     if (this.knobLight) {
