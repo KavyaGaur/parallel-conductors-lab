@@ -18,7 +18,7 @@ export class LabUI {
     this.btnAntiparallel = document.getElementById("btn-antiparallel");
     this.btnEnergize = document.getElementById("btn-energize");
     this.chkVectors = document.getElementById("chk-vectors");
-    this.chkDark = document.getElementById("chk-dark");
+    this.btnTheme = document.getElementById("btn-theme-toggle");
     this.chkMute = document.getElementById("chk-mute");
     this.legend = document.getElementById("vector-legend");
 
@@ -84,9 +84,10 @@ export class LabUI {
       if (this.legend) this.legend.style.opacity = this.physics.showVectors ? "1" : "0.4";
     });
 
-    if (this.chkDark) {
-      this.chkDark.addEventListener("change", () => {
-        this.callbacks.setDarkMode(this.chkDark.checked);
+    if (this.btnTheme) {
+      this.btnTheme.addEventListener("click", () => {
+        const nextDark = !this.btnTheme.classList.contains("is-dark");
+        this.callbacks.setDarkMode(nextDark);
       });
     }
 
@@ -121,7 +122,11 @@ export class LabUI {
   }
 
   setDarkCheckbox(isDark) {
-    if (this.chkDark) this.chkDark.checked = Boolean(isDark);
+    if (this.btnTheme) {
+      const dark = Boolean(isDark);
+      this.btnTheme.classList.toggle("is-dark", dark);
+      this.btnTheme.setAttribute("aria-checked", String(dark));
+    }
   }
 
   updateReadout() {
