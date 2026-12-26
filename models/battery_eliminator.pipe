@@ -1,0 +1,65 @@
+# School-lab DC Battery Eliminator enclosure (step-down transformer box)
+# Centered on x=0, y=0, rubber feet sit at z = 0
+
+body_w = 0.185
+body_d = 0.145
+body_h = 0.125
+foot_h = 0.008
+
+# Rubber feet
+foot_fl = cyl(0.010, foot_h, segs=20, at=(-0.072, -0.052, 0), z0=0) | mat("rubber", roughness=0.90)
+foot_fr = cyl(0.010, foot_h, segs=20, at=(0.072, -0.052, 0), z0=0) | mat("rubber", roughness=0.90)
+foot_bl = cyl(0.010, foot_h, segs=20, at=(-0.072, 0.052, 0), z0=0) | mat("rubber", roughness=0.90)
+foot_br = cyl(0.010, foot_h, segs=20, at=(0.072, 0.052, 0), z0=0) | mat("rubber", roughness=0.90)
+
+# Main powder-coated steel chassis (subtle slate-blue grey like classic physics lab boxes)
+chassis = box(body_w, body_d, body_h, z0=foot_h - 0.001)
+ | bevel(all, 0.005, segs=2)
+ | mat("plastic", color="#44505c", roughness=0.48, metallic=0.28)
+
+# Side ventilation louver cuts
+_vcut = box(0.018, 0.058, 0.004, z0=foot_h + 0.070)
+vents_l = box(0.005, 0.056, 0.003, at=(-body_w * 0.5 - 0.001, 0, foot_h + 0.042))
+ | array(5, (0, 0, 0.012))
+ | mat("plastic", color="#22262b", roughness=0.80)
+
+vents_r = box(0.005, 0.056, 0.003, at=(body_w * 0.5 + 0.001, 0, foot_h + 0.042))
+ | array(5, (0, 0, 0.012))
+ | mat("plastic", color="#22262b", roughness=0.80)
+
+# Recessed brushed anodized aluminium front faceplate (facing -Y in Bob -> +Z in Three.js)
+plate = box(body_w - 0.018, 0.008, body_h - 0.018, at=(0, -body_d * 0.5 - 0.001, 0), z0=foot_h + 0.008)
+ | bevel(all, 0.0015, segs=1)
+ | mat("aluminum", color="#d8d6cf", roughness=0.42, metallic=0.35)
+
+# Top carrying handle (chromed steel U-bar)
+handle = arc_tube((0, 0, foot_h + body_h + 0.004), rx=0.046, rz=0.026, start=0, end=180, r=0.0045)
+ | move(0, 0.005, 0)
+ | mat("chrome", roughness=0.20)
+
+handle_mt_l = cyl(0.009, 0.010, segs=20, at=(-0.046, 0.005, 0), z0=foot_h + body_h - 0.003)
+ | mat("plastic", color="#232528", roughness=0.55)
+handle_mt_r = cyl(0.009, 0.010, segs=20, at=(0.046, 0.005, 0), z0=foot_h + body_h - 0.003)
+ | mat("plastic", color="#232528", roughness=0.55)
+
+# Red (+) and Black (-) 4 mm banana plug binding terminals on lower front faceplate
+term_z = foot_h + 0.032
+term_y = -body_d * 0.5 - 0.010
+
+term_red = cyl(0.009, 0.018, axis="y", segs=24, at=(-0.045, term_y, term_z))
+ | bevel(all, 0.0012, segs=1)
+ | mat("red_plastic", color="#b82b24", roughness=0.36)
+
+term_red_pin = pipe(0.0048, 0.0024, 0.009, segs=20)
+ | rot(90, 0, 0)
+ | move(-0.045, term_y - 0.011, term_z)
+ | mat("brass", roughness=0.24)
+
+term_blk = cyl(0.009, 0.018, axis="y", segs=24, at=(0.045, term_y, term_z))
+ | bevel(all, 0.0012, segs=1)
+ | mat("plastic", color="#202124", roughness=0.40)
+
+term_blk_pin = pipe(0.0048, 0.0024, 0.009, segs=20)
+ | rot(90, 0, 0)
+ | move(0.045, term_y - 0.011, term_z)
+ | mat("brass", roughness=0.24)
