@@ -27,8 +27,14 @@
       <span id="readout-force" class="live-value">0.160 mN/m</span>
       <span id="readout-state" class="live-state">Attract</span>
     </div>
-    <button id="btn-explain" class="hud-toggle" type="button">Explain</button>
-    <button id="btn-collapse" class="hud-toggle" type="button" aria-expanded="false" aria-controls="panel-body">Controls</button>
+    <button id="btn-explain" class="pill-btn" type="button">Explain</button>
+    <button id="btn-collapse" class="pill-btn pill-settings" type="button" aria-expanded="false" aria-controls="panel-body">
+      <svg class="pill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3" />
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.68.3 1.13.97 1.13 1.71s-.45 1.41-1.13 1.71z" />
+      </svg>
+      <span>Settings</span>
+    </button>
   </div>
 
   <aside id="control-panel" class="instrument-panel collapsed" aria-label="Apparatus controls">
@@ -83,6 +89,8 @@
           <span>Mute</span>
         </label>
       </div>
+
+      <button id="btn-replay-tutorial" type="button" class="link-btn">Replay tour</button>
     </div>
   </aside>
 
@@ -117,6 +125,18 @@
       </svg>
     </span>
   </button>
+
+  <aside id="tutorial-toast" class="tutorial-toast hidden" aria-label="Quick apparatus guide">
+    <div class="tut-head">
+      <span id="tutorial-title" class="tut-title">Aluminium Foil Conductors</span>
+      <span id="tutorial-step" class="tut-step">1 / 5</span>
+    </div>
+    <p id="tutorial-text" class="tut-text"></p>
+    <div class="tut-actions">
+      <button id="tutorial-skip" type="button" class="tut-btn">Skip</button>
+      <button id="tutorial-next" type="button" class="tut-btn tut-btn-primary">Next</button>
+    </div>
+  </aside>
 
   <section id="explain-overlay" class="explain-overlay hidden" aria-label="Guided project explanation">
     <article class="explain-card">
