@@ -485,22 +485,20 @@ export class LabRig {
     ruler.position.set(0, 0.034, 0.0206);
     this.standGroup.add(ruler);
 
-    // Small engraved brass switch plaques on baseboard front
-    const plaqueGeo = new THREE.PlaneGeometry(0.056, 0.021);
+    // Small engraved brass switch plaques mounted on the FRONT face of the wooden baseboard
+    const plaqueGeo = new THREE.PlaneGeometry(0.064, 0.019);
     const pLeft = new THREE.Mesh(
       plaqueGeo,
       new THREE.MeshStandardMaterial({ map: createSwitchLabelTexture("ENERGIZE", "HOLD / SPACE"), roughness: 0.42 }),
     );
-    pLeft.rotation.x = -Math.PI * 0.5;
-    pLeft.position.set(-0.105, 0.0246, 0.092);
+    pLeft.position.set(-0.105, 0.012, 0.1008);
     this.standGroup.add(pLeft);
 
     const pRight = new THREE.Mesh(
       plaqueGeo,
       new THREE.MeshStandardMaterial({ map: createSwitchLabelTexture("DPDT MODE", "PAR / ANTI"), roughness: 0.42 }),
     );
-    pRight.rotation.x = -Math.PI * 0.5;
-    pRight.position.set(0.105, 0.0246, 0.092);
+    pRight.position.set(0.105, 0.012, 0.1008);
     this.standGroup.add(pRight);
 
     // 2. Four reusable brass binding posts (slide with separation r)
@@ -531,12 +529,19 @@ export class LabRig {
     this.pushButtonMesh = btnGltf.scene;
     this.standGroup.add(btnGltf.scene);
 
-    // 4. DPDT toggle lever (interactive)
+    // 4. DPDT toggle lever (interactive with hover glow)
     this.toggleLeverPivot = new THREE.Group();
     this.toggleLeverPivot.position.copy(DPDT_LOCAL);
+    this.toggleMats = [];
     prepShadows(leverGltf.scene);
     leverGltf.scene.traverse((c) => {
-      if (c.isMesh) c.userData.interactive = "dpdt_toggle";
+      if (c.isMesh) {
+        c.userData.interactive = "dpdt_toggle";
+        c.material = c.material.clone();
+        c.material.emissive = new THREE.Color(0x60a5fa);
+        c.material.emissiveIntensity = 0.0;
+        this.toggleMats.push(c.material);
+      }
     });
     this.toggleLeverPivot.add(leverGltf.scene);
     this.standGroup.add(this.toggleLeverPivot);
@@ -591,15 +596,27 @@ export class LabRig {
     this.ledLight.position.set(-0.054, 0.095, 0.092);
     this.psuGroup.add(this.ledLight);
 
-    // 6. Rotary voltage selector knob mounted on PSU faceplate
+    // 6. Rotary voltage selector knob mounted on PSU faceplate (draggable + hover glow)
     this.voltageKnobPivot = new THREE.Group();
     this.voltageKnobPivot.position.set(0, 0.068, 0.0775);
+    this.knobMats = [];
     prepShadows(knobGltf.scene);
+    knobGltf.scene.traverse((c) => {
+      if (c.isMesh) {
+        c.userData.interactive = "voltage_dial";
+        c.material = c.material.clone();
+        c.material.emissive = new THREE.Color(0xfbbf24);
+        c.material.emissiveIntensity = 0.0;
+        this.knobMats.push(c.material);
+      }
+    });
     // Bob knob axis is +Y; rotate so knob extends along +Z facing viewer
     knobGltf.scene.rotation.x = Math.PI * 0.5;
     knobGltf.scene.scale.setScalar(0.78);
     this.voltageKnobPivot.add(knobGltf.scene);
     this.psuGroup.add(this.voltageKnobPivot);
+
+    this.hoveredControl = null;
 
     // Initialize positions & wires
     this.updateSeparation(0.045);
@@ -744,6 +761,10 @@ export class LabRig {
     this.foilRight.castShadow = true;
     this.foilRight.receiveShadow = true;
     this.standGroup.add(this.foilRight);
+  }
+
+  setHoveredControl(name) {
+    this.hoveredControl = name || null;
   }
 
   setDarkMode(isDark) {
@@ -960,7 +981,7 @@ export class LabRig {
       const norm = THREE.MathUtils.clamp((avgI - 1) / 11, 0, 1);
       // Map 0..1 to -135 deg .. +135 deg clockwise viewed from front
       const targetRot = THREE.MathUtils.degToRad(135 - norm * 270);
-      this.voltageKnobPivot.rotation.z += (targetRot - this.voltageKnobPivot.rotation.z) * Math.min(1, dt * 10);
+      this.voltageKnobPivot.rotation.z += (targetRot - this.voltageKnobPivot.rotation.z) * Math.min(1, dt * 16);
     }
 
     // Power LED state + subtle warm red local bounce light (for HDR bloom + dark mode)
@@ -973,11 +994,26 @@ export class LabRig {
       const targetLight = physics.energized ? 0.22 : 0.0;
       this.ledLight.intensity += (targetLight - this.ledLight.intensity) * Math.min(1, dt * 18);
     }
-    // Subtle translucent subsurface glow on energized red push-button cap
+    // Subtle translucent subsurface glow on energized / hovered red push-button cap
     if (this.pushBtnMat) {
-      const targetBtnGlow = physics.energized ? 0.55 : 0.0;
+      const btnHover = this.hoveredControl === "push_button" ? 0.42 : 0.0;
+      const targetBtnGlow = physics.energized ? 0.65 : btnHover;
       this.pushBtnMat.emissiveIntensity +=
         (targetBtnGlow - this.pushBtnMat.emissiveIntensity) * Math.min(1, dt * 18);
+    }
+    // Tactile hover glow on DPDT toggle lever
+    if (this.toggleMats) {
+      const targetToggleGlow = this.hoveredControl === "dpdt_toggle" ? 0.55 : 0.0;
+      this.toggleMats.forEach((m) => {
+        m.emissiveIntensity += (targetToggleGlow - m.emissiveIntensity) * Math.min(1, dt * 18);
+      });
+    }
+    // Tactile hover glow on Battery Eliminator voltage dial
+    if (this.knobMats) {
+      const targetKnobGlow = this.hoveredControl === "voltage_dial" ? 0.45 : 0.0;
+      this.knobMats.forEach((m) => {
+        m.emissiveIntensity += (targetKnobGlow - m.emissiveIntensity) * Math.min(1, dt * 18);
+      });
     }
     // Gentle drift of atmospheric dust motes
     if (this.dustPoints) {
