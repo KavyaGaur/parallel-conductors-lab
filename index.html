@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -79,10 +79,6 @@
           <span>Vectors</span>
         </label>
         <label class="checkbox-label">
-          <input id="chk-dark" type="checkbox" />
-          <span>Dark</span>
-        </label>
-        <label class="checkbox-label">
           <input id="chk-mute" type="checkbox" />
           <span>Mute</span>
         </label>
@@ -95,6 +91,32 @@
     <button type="button" class="cam-btn" data-preset="gap">Gap</button>
     <button type="button" class="cam-btn" data-preset="top">Top</button>
   </nav>
+
+  <button
+    id="btn-theme-toggle"
+    class="theme-switch is-dark"
+    type="button"
+    role="switch"
+    aria-checked="true"
+    aria-label="Toggle dark mode"
+  >
+    <span class="theme-thumb" aria-hidden="true">
+      <svg class="theme-icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none" />
+        <line x1="12" y1="2.5" x2="12" y2="5.2" />
+        <line x1="12" y1="18.8" x2="12" y2="21.5" />
+        <line x1="2.5" y1="12" x2="5.2" y2="12" />
+        <line x1="18.8" y1="12" x2="21.5" y2="12" />
+        <line x1="5.3" y1="5.3" x2="7.2" y2="7.2" />
+        <line x1="16.8" y1="16.8" x2="18.7" y2="18.7" />
+        <line x1="18.7" y1="5.3" x2="16.8" y2="7.2" />
+        <line x1="7.2" y1="16.8" x2="5.3" y2="18.7" />
+      </svg>
+      <svg class="theme-icon icon-moon" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M19.5 14.5A7.6 7.6 0 0 1 9.5 4.5a7.8 7.8 0 1 0 10 10Z" />
+      </svg>
+    </span>
+  </button>
 
   <section id="explain-overlay" class="explain-overlay hidden" aria-label="Guided project explanation">
     <article class="explain-card">
