@@ -117,9 +117,9 @@ composer.addPass(renderPass);
 
 const bloomPass = new UnrealBloomPass(
   new THREE.Vector2(window.innerWidth, window.innerHeight),
-  0.14, // subtle strength in Light mode
-  0.42, // radius
-  0.92, // high threshold so only LED & bright specular peaks bloom
+  0.05, // subtle 5% bloom strength
+  0.30, // tight soft radius
+  0.92, // high threshold so only LED & bright highlights bloom
 );
 composer.addPass(bloomPass);
 
@@ -187,8 +187,8 @@ function applyTheme(isDark) {
   scene.environmentIntensity = darkMode ? 0.28 : 0.65;
   renderer.toneMappingExposure = darkMode ? 1.12 : 1.02;
 
-  bloomPass.strength = darkMode ? 0.42 : 0.14;
-  bloomPass.threshold = darkMode ? 0.72 : 0.92;
+  bloomPass.strength = 0.05;
+  bloomPass.threshold = darkMode ? 0.82 : 0.94;
   vignettePass.uniforms.uDarkness.value = darkMode ? 0.42 : 0.18;
 
   rig.setDarkMode(darkMode);
