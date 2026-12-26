@@ -1,0 +1,4 @@
+# Metallic DPDT toggle lever (pivots around origin at its bottom)
+lever = cone(0.0032, 0.0052, 0.032, segs=20, z0=0)
+ | add(sphere(0.0058, at=(0, 0, 0.032)))
+ | mat("chrome", roughness=0.16)
