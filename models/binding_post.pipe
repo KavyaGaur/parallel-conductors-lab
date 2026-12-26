@@ -1,0 +1,18 @@
+# Reusable brass binding post (top/bottom adjustable terminal for foil strip)
+# Centered at x=0, y=0, collar sits at z=0, shaft extends up for clamping
+
+collar = pipe(0.0095, 0.0038, 0.006, segs=28, z0=0)
+ | bevel(top_rim, 0.0008, segs=2)
+ | mat("brass", roughness=0.26)
+
+post_stem = cyl(0.0040, 0.028, segs=24, z0=-0.004)
+ | mat("brass", roughness=0.25)
+
+knurl_nut = cyl(0.0085, 0.013, segs=18, z0=0.008)
+ | bevel(top_rim, 0.001, segs=1)
+ | bevel(bottom_rim, 0.001, segs=1)
+ | mat("brass", roughness=0.30)
+
+cap_knob = cyl(0.0068, 0.005, segs=20, z0=0.020)
+ | bevel(top_rim, 0.0012, segs=2)
+ | mat("brass", roughness=0.24)
