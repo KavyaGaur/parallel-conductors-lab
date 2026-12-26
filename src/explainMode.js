@@ -204,13 +204,6 @@ export class ExplainMode {
       this.ttsAudio.currentTime = 0;
       this.ttsAudio = null;
     }
-    if ("speechSynthesis" in window) {
-      try {
-        window.speechSynthesis.cancel();
-      } catch {
-        // ignore
-      }
-    }
   }
 
   _scheduleNextOrSpeak(slide) {
@@ -253,7 +246,16 @@ export class ExplainMode {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-    if (!res.ok) throw new Error(`Gemini TTS HTTP ${res.status}`);
+    if (!res.ok) {
+      let detail = "";
+      try {
+        const errJson = await res.json();
+        detail = errJson?.error?.message || "";
+      } catch {
+        // ignore parse error
+      }
+      throw new Error(`Gemini TTS HTTP ${res.status}${detail ? ": " + detail : ""}`);
+    }
 
     const data = await res.json();
     const inline = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
@@ -290,7 +292,7 @@ export class ExplainMode {
       }, 650);
     };
 
-    // 1. Prefer pre-generated Gemini TTS clip if present in public/tts/
+    // 1. Prefer pre-generated static Gemini TTS clip if present in public/tts/
     const candidate = `public/tts/${slide.id}.mp3`;
     try {
       const head = await fetch(candidate, { method: "HEAD" });
@@ -298,15 +300,14 @@ export class ExplainMode {
         const audio = new Audio(candidate);
         this.ttsAudio = audio;
         audio.onended = advance;
-        audio.onerror = () => this._fallbackWebSpeech(slide.caption, advance);
         await audio.play();
         return;
       }
     } catch {
-      // continue to live Gemini TTS or Web Speech fallback
+      // continue to live Gemini TTS
     }
 
-    // 2. Live Gemini TTS if the user configured an API key
+    // 2. Live Gemini TTS using the API key saved in Gemini TTS settings
     if (this.apiKey && this.active && this.playing) {
       try {
         const url = await this._fetchGeminiTtsUrl(slide);
@@ -314,39 +315,18 @@ export class ExplainMode {
         const audio = new Audio(url);
         this.ttsAudio = audio;
         audio.onended = advance;
-        audio.onerror = () => this._fallbackWebSpeech(slide.caption, advance);
         await audio.play();
         return;
       } catch (err) {
-        console.warn("Gemini TTS fallback to Web Speech:", err);
+        console.error("Gemini TTS error:", err);
+        this.captionEl.textContent = `${slide.caption} [Gemini TTS error: ${err.message}]`;
+        this.timerId = setTimeout(advance, slide.durationMs);
+        return;
       }
     }
 
+    // 3. No pre-rendered clip or API key: advance cleanly on timer (no Web Speech fallback)
     if (!this.active || !this.playing) return;
-    this._fallbackWebSpeech(slide.caption, advance);
-  }
-
-  _fallbackWebSpeech(text, onDone) {
-    if (!("speechSynthesis" in window)) {
-      this.timerId = setTimeout(onDone, 6500);
-      return;
-    }
-    try {
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.rate = 0.96;
-      utter.pitch = 1.0;
-      const voices = window.speechSynthesis.getVoices();
-      const preferred =
-        voices.find((v) => /en-IN/i.test(v.lang)) ||
-        voices.find((v) => /en-GB|en-US/i.test(v.lang));
-      if (preferred) utter.voice = preferred;
-      utter.onend = onDone;
-      utter.onerror = () => {
-        this.timerId = setTimeout(onDone, 6500);
-      };
-      window.speechSynthesis.speak(utter);
-    } catch {
-      this.timerId = setTimeout(onDone, 6500);
-    }
+    this.timerId = setTimeout(advance, slide.durationMs);
   }
 }
