@@ -501,18 +501,21 @@ export class LabRig {
     pRight.position.set(0.105, 0.012, 0.1008);
     this.standGroup.add(pRight);
 
-    // 2. Four reusable brass binding posts (slide with separation r)
-    const makePost = (flipped) => {
+    // 2. Four reusable brass binding posts (slide with separation r, draggable along X)
+    const makePost = (flipped, tag) => {
       const p = postGltf.scene.clone(true);
       prepShadows(p);
+      p.traverse((c) => {
+        if (c.isMesh) c.userData.interactive = tag;
+      });
       if (flipped) p.rotation.x = Math.PI;
       this.standGroup.add(p);
       return p;
     };
-    this.bindingPosts.botL = makePost(false);
-    this.bindingPosts.botR = makePost(false);
-    this.bindingPosts.topL = makePost(true);
-    this.bindingPosts.topR = makePost(true);
+    this.bindingPosts.botL = makePost(false, "foil_left");
+    this.bindingPosts.botR = makePost(false, "foil_right");
+    this.bindingPosts.topL = makePost(true, "foil_left");
+    this.bindingPosts.topR = makePost(true, "foil_right");
 
     const addOutlineHalo = (targetGroup, colorHex, inflate = 1.12) => {
       const mat = new THREE.MeshBasicMaterial({
@@ -782,12 +785,14 @@ export class LabRig {
     this.foilLeft.position.set(-0.0225, FOIL_Y_BOTTOM, 0);
     this.foilLeft.castShadow = true;
     this.foilLeft.receiveShadow = true;
+    this.foilLeft.userData.interactive = "foil_left";
     this.standGroup.add(this.foilLeft);
 
     this.foilRight = new THREE.Mesh(buildFoilStripGeometry(), makeFoilMat());
     this.foilRight.position.set(0.0225, FOIL_Y_BOTTOM, 0);
     this.foilRight.castShadow = true;
     this.foilRight.receiveShadow = true;
+    this.foilRight.userData.interactive = "foil_right";
     this.standGroup.add(this.foilRight);
   }
 
@@ -1055,6 +1060,16 @@ export class LabRig {
       const targetHalo = this.hoveredControl === "voltage_dial" ? 0.45 : 0.0;
       this.knobHaloMat.opacity += (targetHalo - this.knobHaloMat.opacity) * Math.min(1, dt * 16);
     }
+    // Subtle hover/tutorial rim highlight when hovering or dragging foil strips along X
+    const foilHighlighted = this.hoveredControl === "foil_left" || this.hoveredControl === "foil_right";
+    [this.foilLeft, this.foilRight].forEach((mesh) => {
+      if (mesh?.material?.userData?.rimIntensity) {
+        const baseRim = this.wallMat?.color?.r < 0.3 ? 0.62 : 0.22;
+        const targetRim = foilHighlighted ? 1.15 : baseRim;
+        const cur = mesh.material.userData.rimIntensity.value;
+        mesh.material.userData.rimIntensity.value = cur + (targetRim - cur) * Math.min(1, dt * 14);
+      }
+    });
     // Gentle drift of atmospheric dust motes
     if (this.dustPoints) {
       const pos = this.dustPoints.geometry.attributes.position;
