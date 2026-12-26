@@ -55,6 +55,10 @@ body {
   cursor: pointer;
 }
 
+#canvas-container.drag-x-hover {
+  cursor: ew-resize;
+}
+
 /* Bare typographic title — zero card box */
 .lab-title {
   position: fixed;
@@ -93,17 +97,24 @@ body {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  padding: 5px 10px;
-  background: var(--surface);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid var(--border);
-  border-radius: 3px;
+  padding: 6px 12px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.34), rgba(180, 195, 205, 0.24));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25), 0 4px 14px rgba(0, 0, 0, 0.12);
+  border-radius: 999px;
+}
+
+:root[data-theme="dark"] .live-chip {
+  background: linear-gradient(135deg, rgba(48, 54, 62, 0.56), rgba(92, 108, 118, 0.40));
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14), 0 6px 18px rgba(0, 0, 0, 0.32);
 }
 
 .live-value {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
@@ -114,45 +125,174 @@ body {
   color: var(--ink-muted);
 }
 
-.hud-toggle {
-  padding: 6px 11px;
+/* Minimal frosted pill buttons matching bottom-right Sun/Moon toggle */
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 13px;
   font-family: var(--font-sans);
   font-size: 12px;
   font-weight: 600;
   color: var(--ink);
-  background: var(--surface);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid var(--border);
-  border-radius: 3px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.34), rgba(180, 195, 205, 0.24));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.28), 0 4px 14px rgba(0, 0, 0, 0.12);
   cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
 }
 
-.hud-toggle:hover {
-  border-color: var(--ink-muted);
+:root[data-theme="dark"] .pill-btn {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: linear-gradient(135deg, rgba(48, 54, 62, 0.56), rgba(92, 108, 118, 0.40));
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14), 0 6px 18px rgba(0, 0, 0, 0.32);
 }
 
-.hud-toggle:focus-visible,
+.pill-btn:hover {
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+.pill-btn:focus-visible,
 .seg-btn:focus-visible,
 .hold-btn:focus-visible,
 .cam-btn:focus-visible,
+.tut-btn:focus-visible,
+.link-btn:focus-visible,
 input:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-/* Compact collapsible popover beneath top-right bar */
+.pill-icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* Compact collapsible frosted Settings dropdown */
 .instrument-panel {
   position: fixed;
   top: 56px;
   right: 22px;
   z-index: 20;
   width: 228px;
-  background: var(--surface);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: linear-gradient(155deg, rgba(244, 246, 248, 0.62), rgba(215, 224, 232, 0.46));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3), 0 10px 28px rgba(0, 0, 0, 0.16);
+  border-radius: 14px;
+}
+
+:root[data-theme="dark"] .instrument-panel {
+  background: linear-gradient(155deg, rgba(34, 40, 48, 0.62), rgba(20, 25, 32, 0.48));
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 12px 32px rgba(0, 0, 0, 0.42);
+}
+
+.link-btn {
+  padding: 2px 0;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  color: var(--ink-muted);
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  align-self: flex-start;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.link-btn:hover {
+  color: var(--ink);
+}
+
+/* Skippable bottom-center showcase tutorial card */
+.tutorial-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 40;
+  width: min(360px, calc(100vw - 32px));
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: linear-gradient(155deg, rgba(244, 246, 248, 0.72), rgba(215, 224, 232, 0.56));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+:root[data-theme="dark"] .tutorial-toast {
+  background: linear-gradient(155deg, rgba(34, 40, 48, 0.74), rgba(18, 22, 28, 0.58));
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.44);
+}
+
+.tutorial-toast.hidden {
+  display: none;
+}
+
+body.explain-active .tutorial-toast {
+  display: none;
+}
+
+.tut-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tut-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.tut-step {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.tut-text {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.tut-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.tut-btn {
+  padding: 5px 12px;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink);
+  background: transparent;
   border: 1px solid var(--border);
-  border-radius: 3px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.tut-btn-primary {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
 }
 
 .instrument-panel.collapsed {
