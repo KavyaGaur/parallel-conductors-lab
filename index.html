@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Parallel Current-Carrying Conductors: Physics Lab</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="canvas-container" aria-label="Interactive 3D Physics Lab Bench"></div>
+
+  <header class="lab-title" aria-label="Experiment title">
+    <h1>Parallel Conductors</h1>
+    <p class="formula">F/l = &mu;<sub>0</sub>I<sub>1</sub>I<sub>2</sub> / 2&pi;r</p>
+  </header>
+
+  <div class="top-right-hud">
+    <div class="live-chip" aria-live="polite">
+      <span id="readout-force" class="live-value">0.160 mN/m</span>
+      <span id="readout-state" class="live-state">Attract</span>
+    </div>
+    <button id="btn-collapse" class="hud-toggle" type="button" aria-expanded="false" aria-controls="panel-body">Controls</button>
+  </div>
+
+  <aside id="control-panel" class="instrument-panel collapsed" aria-label="Apparatus controls">
+    <div id="panel-body" class="panel-body">
+      <div class="control-group">
+        <div class="control-label">
+          <label for="slider-i1">I<sub>1</sub></label>
+          <output id="val-i1" for="slider-i1">6.0 A</output>
+        </div>
+        <input id="slider-i1" type="range" min="1" max="12" step="0.5" value="6" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">
+          <label for="slider-i2">I<sub>2</sub></label>
+          <output id="val-i2" for="slider-i2">6.0 A</output>
+        </div>
+        <input id="slider-i2" type="range" min="1" max="12" step="0.5" value="6" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">
+          <label for="slider-r">r</label>
+          <output id="val-r" for="slider-r">4.5 cm</output>
+        </div>
+        <input id="slider-r" type="range" min="1.5" max="10" step="0.1" value="4.5" />
+      </div>
+
+      <div class="segmented" role="group" aria-label="Current direction">
+        <button id="btn-parallel" type="button" class="seg-btn active" aria-pressed="true">Parallel</button>
+        <button id="btn-antiparallel" type="button" class="seg-btn" aria-pressed="false">Antiparallel</button>
+      </div>
+
+      <button id="btn-energize" type="button" class="hold-btn">Energize (Space)</button>
+
+      <div class="meta-row">
+        <span id="readout-total">0.064 mN</span>
+        <span class="mini-legend">
+          <i class="swatch swatch-i" title="Current I"></i>I
+          <i class="swatch swatch-b" title="Field B"></i>B
+          <i class="swatch swatch-f" title="Force F"></i>F
+        </span>
+      </div>
+
+      <div class="toggle-row">
+        <label class="checkbox-label">
+          <input id="chk-vectors" type="checkbox" checked />
+          <span>Vectors</span>
+        </label>
+        <label class="checkbox-label">
+          <input id="chk-dark" type="checkbox" />
+          <span>Dark</span>
+        </label>
+        <label class="checkbox-label">
+          <input id="chk-mute" type="checkbox" />
+          <span>Mute</span>
+        </label>
+      </div>
+    </div>
+  </aside>
+
+  <nav class="camera-bar" aria-label="Camera views">
+    <button type="button" class="cam-btn active" data-preset="overview">Overview</button>
+    <button type="button" class="cam-btn" data-preset="gap">Gap</button>
+    <button type="button" class="cam-btn" data-preset="top">Top</button>
+  </nav>
+
+  <div id="loading-overlay" class="loading-overlay" role="status">
+    Loading apparatus models...
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
