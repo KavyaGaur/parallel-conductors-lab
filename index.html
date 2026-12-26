@@ -27,6 +27,7 @@
       <span id="readout-force" class="live-value">0.160 mN/m</span>
       <span id="readout-state" class="live-state">Attract</span>
     </div>
+    <button id="btn-explain" class="hud-toggle" type="button">Explain</button>
     <button id="btn-collapse" class="hud-toggle" type="button" aria-expanded="false" aria-controls="panel-body">Controls</button>
   </div>
 
@@ -94,6 +95,29 @@
     <button type="button" class="cam-btn" data-preset="gap">Gap</button>
     <button type="button" class="cam-btn" data-preset="top">Top</button>
   </nav>
+
+  <section id="explain-overlay" class="explain-overlay hidden" aria-label="Guided project explanation">
+    <article class="explain-card">
+      <div class="ex-header">
+        <span id="explain-section" class="ex-section">Front Matter</span>
+        <span id="explain-counter" class="ex-counter">1 / 12</span>
+      </div>
+      <h2 id="explain-title" class="ex-title">Force Between Two Parallel Current-Carrying Conductors</h2>
+      <div id="explain-body" class="ex-body"></div>
+      <div class="ex-progress-track"><div id="explain-progress" class="ex-progress-fill"></div></div>
+    </article>
+
+    <div class="explain-dock">
+      <p id="explain-caption" class="ex-caption" aria-live="polite"></p>
+      <div class="ex-controls">
+        <button id="explain-prev" type="button" class="ex-btn">Prev</button>
+        <button id="explain-play" type="button" class="ex-btn ex-btn-primary" aria-pressed="true">Pause</button>
+        <button id="explain-next" type="button" class="ex-btn">Next</button>
+        <button id="explain-voice" type="button" class="ex-btn" aria-pressed="true">Voice On</button>
+        <button id="explain-close" type="button" class="ex-btn">Exit</button>
+      </div>
+    </div>
+  </section>
 
   <div id="loading-overlay" class="loading-overlay" role="status">
     Loading apparatus models...
