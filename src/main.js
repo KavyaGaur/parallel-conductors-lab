@@ -48,10 +48,12 @@ camera.position.copy(CAMERA_PRESETS.overview.pos);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.07;
+controls.enablePan = true;
+controls.screenSpacePanning = true;
 controls.target.copy(CAMERA_PRESETS.overview.target);
-controls.minDistance = 0.16;
-controls.maxDistance = 1.85;
-controls.maxPolarAngle = Math.PI * 0.49;
+controls.minDistance = 0.08;
+controls.maxDistance = 3.0;
+controls.maxPolarAngle = Math.PI * 0.92;
 controls.update();
 
 // Soft overhead physics-lab lighting (bright warm key + cool daylight fill + subtle rim)
@@ -260,10 +262,15 @@ const explain = new ExplainMode({
   },
 });
 
-// Raycasting for clicking/holding the physical 3D push button and DPDT toggle switch on the wooden stand
+// Raycasting for clicking/holding the physical 3D push button, DPDT toggle switch,
+// and dragging the Battery Eliminator voltage dial.
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 let holding3DButton = false;
+let draggingDial = false;
+let dialStartX = 0;
+let dialStartY = 0;
+let dialStartCurrent = 6.0;
 
 function getInteractiveHit(event) {
   const rect = renderer.domElement.getBoundingClientRect();
@@ -274,13 +281,27 @@ function getInteractiveHit(event) {
   const targets = [];
   if (rig.pushButtonMesh) targets.push(rig.pushButtonMesh);
   if (rig.toggleLeverPivot) targets.push(rig.toggleLeverPivot);
+  if (rig.voltageKnobPivot) targets.push(rig.voltageKnobPivot);
   const hits = raycaster.intersectObjects(targets, true);
   if (hits.length === 0) return null;
   return hits[0].object.userData.interactive || null;
 }
 
 renderer.domElement.addEventListener("pointermove", (e) => {
+  if (draggingDial) {
+    const delta = (e.clientX - dialStartX) - (e.clientY - dialStartY);
+    const nextI = THREE.MathUtils.clamp(Math.round((dialStartCurrent + delta * 0.06) * 2) / 2, 1.0, 12.0);
+    physics.i1 = nextI;
+    physics.i2 = nextI;
+    ui.sliderI1.value = String(nextI);
+    ui.sliderI2.value = String(nextI);
+    ui.sync();
+    rig.setHoveredControl("voltage_dial");
+    container.classList.add("interactive-hover");
+    return;
+  }
   const hit = getInteractiveHit(e);
+  rig.setHoveredControl(hit);
   container.classList.toggle("interactive-hover", Boolean(hit));
 });
 
@@ -296,6 +317,13 @@ renderer.domElement.addEventListener("pointerdown", (e) => {
     requestAnimationFrame(() => {
       controls.enabled = true;
     });
+  } else if (hit === "voltage_dial") {
+    draggingDial = true;
+    dialStartX = e.clientX;
+    dialStartY = e.clientY;
+    dialStartCurrent = 0.5 * (physics.i1 + physics.i2);
+    controls.enabled = false;
+    cameraGoal = null;
   } else {
     cameraGoal = null;
   }
@@ -306,6 +334,10 @@ window.addEventListener("pointerup", () => {
     holding3DButton = false;
     controls.enabled = true;
     setEnergized(false);
+  }
+  if (draggingDial) {
+    draggingDial = false;
+    controls.enabled = true;
   }
 });
 
